@@ -161,6 +161,10 @@ def build(db, password=None):
     if web.exists(): app.mount('/', StaticFiles(directory=web, html=True))
     return app
 
+def dev():
+    """Fabbrica per uvicorn --reload (compose.dev.yaml)."""
+    return build(os.getenv('HERONMOOR_DB', 'partite.db'), os.getenv('HERONMOOR_PASSWORD'))
+
 def main():
     import uvicorn
     a = argparse.ArgumentParser(description=__doc__)

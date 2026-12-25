@@ -42,7 +42,11 @@ Il server non limita i tentativi di accesso: usare una password lunga o limitarl
     python3 server.py                      # http://localhost:8000
     HERONMOOR_PASSWORD=... python3 server.py --host 0.0.0.0
 
-In sviluppo: `python3 server.py` in un terminale e `cd web && npm run dev` in un altro.
+## Sviluppo con Docker
+
+    docker compose -f compose.dev.yaml up --build     # http://localhost:5173
+
+Comandi e regole di lavoro in [CLAUDE.md](CLAUDE.md).
 
 ## Narrazione con un modello
 

@@ -1,0 +1,32 @@
+name: heronmoor-dev
+
+services:
+  api:
+    build: { context: ., dockerfile: Dockerfile.dev, target: api }
+    command: >
+      uvicorn server:dev --factory --host 0.0.0.0 --port 8000
+      --reload --reload-include "*.yaml"
+    volumes:
+      - .:/app
+      - data:/data
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      HERONMOOR_PASSWORD: ${HERONMOOR_DEV_PASSWORD:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+
+  web:
+    build: { context: ., dockerfile: Dockerfile.dev, target: web }
+    command: sh -c "npm ci && node icons.mjs && npm run dev -- --host 0.0.0.0"
+    volumes:
+      - .:/app
+      - node_modules:/app/web/node_modules
+    ports: ["127.0.0.1:5173:5173"]
+    environment:
+      API_URL: http://api:8000
+    depends_on: [api]
+
+volumes:
+  data:
+  node_modules:
