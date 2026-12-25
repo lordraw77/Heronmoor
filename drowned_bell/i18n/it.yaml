@@ -1,0 +1,257 @@
+title: La campana sommersa
+premise: A Harrowmere ogni notte suona la campana di Old Harrow, sommerso da sessant'anni. Finn Thorne è uscito
+  a cercarla e non è tornato.
+truth: 'Il nonno del sindaco chiuse la diga sapendo che a valle c''era gente. Morirono in 23. La diga è crepata:
+  la campana avverte.'
+npc.elowen.role: Locandiera
+npc.elowen.goal: Ritrovare il fratello
+npc.elowen.secret: Di notte sente il suo nome
+npc.finn.role: Scomparso
+npc.finn.goal: Tornare a casa
+npc.finn.secret: È vivo nel campanile
+npc.crane.role: Sindaco
+npc.crane.goal: Che il passato resti sepolto
+npc.crane.secret: Ha visto la crepa
+npc.maud.role: Barcaiola
+npc.maud.goal: Seppellire sua madre
+npc.maud.secret: Vide chiudere la diga
+npc.osric.role: Curato
+npc.osric.goal: Far tacere la campana
+npc.osric.secret: Ha strappato il registro
+npc.rook.role: Contrabbandiere
+npc.rook.goal: Merce e silenzio
+npc.rook.secret: Lavora per Crane
+npc.hattie.role: Mugnaia
+npc.hattie.goal: Un anello di famiglia
+npc.hattie.secret: Parla con un annegato
+npc.bracken.role: Cane di Finn
+npc.bracken.goal: Il padrone
+npc.bracken.secret: Sa trovare la barca
+npc.ilse.role: Sergente
+npc.ilse.goal: Ordine in paese
+npc.ilse.secret: Dubita di Crane
+npc.percival.role: Medico
+npc.percival.goal: Curare la febbre del lago
+npc.percival.secret: Studia un annegato
+npc.agnes.role: Vedova
+npc.agnes.goal: Riavere il marito
+npc.agnes.secret: Lascia la porta aperta ai morti
+npc.pip.role: Ragazzino
+npc.pip.goal: Mangiare
+npc.pip.secret: Conosce i cunicoli
+npc.jonas.role: Nipote del guardiano
+npc.jonas.goal: Riscattare il nonno
+npc.jonas.secret: Ha la chiave delle ruote
+npc.wynn.role: Archivista
+npc.wynn.goal: Salvare i documenti
+npc.wynn.secret: Ha copiato l'ordine
+npc.garrick.role: Mercante
+npc.garrick.goal: Comprare le case
+npc.garrick.secret: Diffonde il panico
+npc.lydia.role: Figlia del sindaco
+npc.lydia.goal: La verità
+npc.lydia.secret: Ruba le chiavi
+npc.corin.role: Cantastorie
+npc.corin.goal: Una ballata memorabile
+npc.corin.secret: Sa metà dei nomi
+npc.sallow.role: Strega del canneto
+npc.sallow.goal: Anime per lo stagno
+npc.sallow.secret: Vuole il crollo
+loc.inn: Locanda del Grey Heron
+loc.pier: Molo e canneto
+loc.graveyard: Cimitero alto
+loc.mill: Mulino
+loc.town_hall: Municipio
+loc.chapel: Cappella
+loc.maud_hut: Capanna di Maud
+loc.rook_den: Covo di Rook
+loc.dam: Diga e gallerie
+loc.old_harrow: Old Harrow
+clue.closing_order: Ordine di chiusura firmato
+clue.maud_story: Il racconto di Maud
+clue.keeper_diary: Diario del guardiano
+clue.crack: La crepa
+clue.dead_fish: Pesci morti a valle
+clue.mayor_horses: I cavalli del sindaco spostati in collina
+clue.empty_graves: 23 lapidi senza corpo
+clue.torn_register: Registro strappato
+clue.drowned_name: Un annegato ripete un nome
+clue.nodding_drowned: Corin canta metà dei nomi
+enc.A: Annegati al molo
+enc.B: La barca di Finn
+enc.C: Gli uomini di Rook
+enc.C.alt: Pagare 50 mo o avvertirlo della piena
+enc.D: La galleria
+enc.E: La navata sommersa
+enc.F: Traversata nella nebbia
+enc.F.alt: Tre prove di gruppo superate
+enc.G: Assalto alla locanda
+enc.G.alt: Ogni barricata toglie un nemico
+enc.H: Cantina del mulino
+enc.H.alt: Fumo o esche
+enc.I: Lupi al cimitero
+enc.I.alt: Fuoco o Addestrare animali CD 13
+enc.J: Ombre nella cripta
+enc.J.alt: Luce e nomi letti
+enc.K: Guardie dell'archivio
+enc.K.alt: Parola d'ordine di Sister Wynn
+enc.L: Ragni nei salici
+enc.L.alt: Aggirarli spendendo un’azione
+enc.M: Rivolta in piazza
+enc.M.alt: 4 successi prima di 3 fallimenti
+enc.N: Lo stagno di Mother Sallow
+enc.N.alt: Contrattare
+enc.O: La grotta di Rook
+enc.O.alt: Far aprire il forziere a Rook
+enc.FINALE: Il Campanaro
+enc.FINALE.alt: Leggere i 23 nomi
+mon.bellringer: Il Campanaro
+quest.ring: L'anello di Hattie
+quest.ring.to_dead: Darlo al morto
+quest.ring.to_her: Darlo a lei
+quest.flour: La farina sparita
+quest.flour.report: Denunciarlo
+quest.flour.shield: Coprirlo
+quest.pages: Le pagine di Osric
+quest.pages.expose: Smascherarlo
+quest.pages.persuade: Convincerlo
+quest.mother: La madre di Maud
+quest.mother.recover: Recuperare le ossa
+quest.cargo: Il carico di Rook
+quest.cargo.seize: Sequestrarlo
+quest.cargo.let: Lasciarlo passare
+quest.save: Salvare il paese
+quest.save.evac: Evacuare
+quest.save.sluice: Aprire le paratoie
+quest.save.blow: Far saltare uno sfogo
+puz.code: 'I colpi: 1 morto, 2 festa, 3 piena.'
+puz.wheels: La quercia non beve per ultima. L'airone segue subito la luna.
+puz.names: Ricomporre i 23 nomi.
+ev.knock: Un annegato bussa
+ev.well: Pesci morti nel pozzo
+ev.child: Sparisce un bambino
+ev.rook_search: Gli uomini di Rook frugano
+ev.dream: Il sogno di Tobias
+ev.fog: Nebbia fitta
+ev.horses: I cavalli di Crane in collina
+ev.quiet: Notte tranquilla
+item.lantern: Lantern of the Drowned
+item.clapper: Tobias's Clapper
+item.breathdraught: Infuso del respiro di Maud
+item.healing_potion: Pozione di guarigione
+item.powder: Polvere da mina
+item.magic_dagger: Pugnale magico
+end.too_late: Troppo tardi
+end.truth: La verità salva
+end.silence: Silenzio
+end.flight: Fuga
+end.bargain: Il patto
+end.saved: Il paese è salvo
+ch.elowen: Parlare con Elowen
+ch.elowen.ok: «Riportatemi Finn.» Vi mette in mano una pozione che teneva per lui.
+ch.corin: Farsi cantare la ballata di Corin
+ch.corin.ok: 'Strofa dopo strofa escono dei nomi: quelli che mancavano.'
+ch.corin.ko: 'Corin si ferma a metà: stasera la memoria non lo aiuta.'
+ch.lydia: Parlare con Lydia Crane
+ch.lydia.ok: 'Lydia ha preso le chiavi del padre: vi porta l''ordine di chiusura della diga.'
+ch.garrick: Smascherare il mercante Garrick
+ch.garrick.ok: 'Si contraddice davanti a tutti: paga lui chi semina il panico.'
+ch.garrick.ko: Senza prove sembrate dei forestieri attaccabrighe.
+ch.barricade: Barricare la locanda (1 azione)
+ch.barricade.ok: Tavoli contro le finestre, assi sulla porta.
+ch.watch: Organizzare i turni di guardia (1 azione)
+ch.watch.ok: Tre paesani con i forconi si danno il cambio.
+ch.evacuate: Guidare l'evacuazione del paese
+ch.evacuate.ok: 'Carri, coperte, lanterne: Harrowmere sale in collina prima della piena.'
+ch.agnes: Parlare con la vedova Agnes
+ch.agnes.ok: Vi confessa che di notte lascia la porta aperta. La convincete a chiuderla, e il paese lo sa.
+ch.agnes.ko: Agnes vi volta le spalle.
+ch.flour_report: 'La farina sparita: denunciare Pip'
+ch.flour_report.ok: Hattie ringrazia. Il ragazzo non vi guarda più.
+ch.flour_shield: 'La farina sparita: coprire Pip'
+ch.flour_shield.ok: «Conosco tutti i cunicoli», sussurra. Avete un informatore.
+ch.ring_dead: 'L''anello di Hattie: darlo al morto'
+ch.ring_dead.ok: 'L''annegato stringe l''anello e china il capo: vi deve un favore.'
+ch.ring_her: 'L''anello di Hattie: restituirlo a lei'
+ch.ring_her.ok: Hattie piange, poi racconta a tutti che di voi ci si può fidare.
+ch.wynn: Aiutare Sister Wynn a salvare i documenti
+ch.wynn.ok: In cambio vi dà la parola d'ordine delle guardie dell'archivio.
+ch.pages_expose: 'Le pagine di Osric: smascherarlo'
+ch.pages_expose.ok: 'Le pagine strappate sono nella sua tonaca: i nomi ci sono tutti.'
+ch.pages_persuade: 'Le pagine di Osric: convincerlo'
+ch.pages_persuade.ok: Vi consegna le pagine e promette di leggere con voi.
+ch.pages_persuade.ko: Osric nega tutto e si chiude in sagrestia.
+ch.ilse: Mostrare le prove al sergente Ilse
+ch.ilse.ok: 'Ilse legge due volte, poi si toglie lo stemma del sindaco: sta con voi.'
+ch.accuse: Accusare Crane in pubblico
+ch.accuse.ok: La piazza ascolta l'ordine firmato da suo nonno. Crane non ha risposte.
+ch.accuse.ko: Crane ribalta la piazza contro di voi.
+ch.bribe: Accettare le 300 monete di Crane per tacere
+ch.bribe.ok: L'oro pesa. Di quell'ordine non parlerete più.
+ch.breath: Chiedere a Maud l'infuso del respiro
+ch.breath.ok: «Un'ora sott'acqua. Non un minuto di più.»
+ch.mother: Recuperare le ossa della madre di Maud
+ch.mother.ok: Maud le seppellisce e vi insegna le correnti del lago.
+ch.mother.ko: 'Il fango li trattiene: ci riproverete.'
+ch.pond: Andare allo stagno di Mother Sallow
+ch.cargo_seize: 'Il carico di Rook: sequestrarlo'
+ch.cargo_seize.ok: Tra le casse, polvere da mina.
+ch.cargo_let: 'Il carico di Rook: lasciarlo passare'
+ch.cargo_let.ok: 'Rook vi paga in natura: un pugnale che non arrugginisce.'
+ch.chest: Aprire il forziere di Rook
+ch.jonas: Parlare con Jonas, nipote del guardiano
+ch.jonas.ok: Vi porta alle ruote delle paratoie e consegna la chiave.
+ch.jonas.ko: «Non mi fido ancora.»
+ch.blow: Far saltare uno sfogo con la polvere
+ch.blow.ok: L'acqua sfonda verso il mulino. Il paese è salvo, il mulino no.
+ch.finn: Liberare Finn dal campanile
+ch.finn.ok: È vivo. Si aggrappa a voi e risalite insieme.
+ch.pay: Pagare 50 monete d'oro
+ch.pay.ok: Gli uomini di Rook si fanno da parte.
+ch.warn: 'Avvertire Rook: la piena travolgerà il covo'
+ch.warn.ok: Rook impallidisce. Da ora è dalla vostra parte.
+ch.warn.ko: «Bella storia.» E mette mano alla spada.
+ch.smoke: Stanare i ratti col fumo
+ch.smoke.ok: Fuggono dalla grata.
+ch.smoke.ko: 'Il fumo li fa impazzire: vi saltano addosso.'
+ch.fire: Allontanare i lupi col fuoco
+ch.fire.ok: I lupi arretrano nel buio.
+ch.fire.ko: La torcia si spegne.
+ch.light: Fare luce e leggere i nomi
+ch.light.ok: Le ombre si fermano ad ascoltare, poi svaniscono. Tre nomi restano scritti sul muro.
+ch.light.ko: 'La voce vi trema: le ombre si avventano.'
+ch.password: Pronunciare la parola d'ordine
+ch.password.ok: Le armature tornano immobili.
+ch.around: Aggirare i ragni (1 azione)
+ch.around.ok: Un lungo giro nel fango.
+ch.calm: Calmare la folla (4 successi prima di 3 fallimenti)
+ch.calm.ok: La folla abbassa i bastoni e chiede cosa fare.
+ch.calm.ko: 'La piazza esplode: i picchiatori di Garrick si fanno avanti.'
+ch.sallow: Cedere un ricordo in cambio del batacchio
+ch.sallow.ok: La strega assapora qualcosa che non ricorderete più, e vi porge il batacchio di Tobias.
+ch.rook_opens: Farlo aprire a Rook
+ch.rook_opens.ok: Il mimic riconosce il padrone. Dentro c'è la lanterna degli annegati.
+ch.cross: Attraversare nella nebbia (3 prove)
+ch.cross.ok: La barca tocca il campanile senza che nulla salga a bordo.
+rumor.horses: «Il sindaco ha già portato i cavalli in collina.»
+rumor.gold: «Finn è scappato con l'oro dei contrabbandieri.»
+rumor.three: «Tre rintocchi, diceva mio nonno, vogliono dire piena.»
+rumor.silver: «Gli annegati temono solo l'argento.»
+rumor.checked: '«La diga l''hanno controllata in primavera: è sana.»'
+rumor.jonas: «Il nipote del guardiano ha ancora una chiave.»
+enc.W1: Qualcosa si muove nel buio
+enc.W2: Ossa che risalgono dal fango
+puz.sluice_wheels.ok: 'Le paratoie si aprono cigolando: il lago scende. La diga reggerà.'
+puz.sluice_wheels.ko: Le ruote si bloccano e l'acqua sale. Dovrete tornare.
+wheel.oak: Quercia
+wheel.heron: Airone
+wheel.moon: Luna
+end.truth.long: La diga è aperta, i ventitré nomi sono stati detti ad alta voce e Crane risponde di ciò che la sua
+  famiglia ha fatto. La campana tace.
+end.flight.long: Harrowmere guarda dalla collina l'acqua coprire le case. Sono tutti vivi. Old Harrow sarà dimenticata.
+end.bargain.long: Il paese si salva e il segreto resta dov'era. In certe notti la campana suonerà ancora.
+end.saved.long: Il paese è salvo. Non tutto è stato detto, ma domattina ci sarà ancora una Harrowmere.
+end.silence.long: Il Campanaro è distrutto e nessuno ha capito l'avvertimento. Tre notti dopo, senza campana, la
+  diga cede.
+end.too_late.long: La diga cede. Si salva chi riesce a correre.
+end.lost.long: Il gruppo è caduto. La campana continua a suonare.

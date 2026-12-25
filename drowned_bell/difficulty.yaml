@@ -1,0 +1,20 @@
+easy:
+  advice: true
+  show_odds: true
+  tactic: random
+  death: false
+normal:
+  advice: false
+  show_odds: true
+  tactic: random
+  death: true
+hard:
+  advice: false
+  show_odds: true
+  tactic: weakest
+  death: true
+expert:
+  advice: false
+  show_odds: false
+  tactic: healer
+  death: true

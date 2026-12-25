@@ -1,0 +1,25 @@
+items:
+- id: lantern
+  name: item.lantern
+  effect: reveal:specter
+- id: clapper
+  name: item.clapper
+  effect: advantage:calm_bellringer
+- id: breathdraught
+  name: item.breathdraught
+  effect: water_breathing:1h
+- id: healing_potion
+  name: item.healing_potion
+  effect: heal:2d4+2
+- id: powder
+  name: item.powder
+  effect: blast
+- id: magic_dagger
+  name: item.magic_dagger
+  effect: weapon:+1
+starting:
+  healing_potion:
+    easy: 6
+    normal: 4
+    hard: 2
+    expert: 1

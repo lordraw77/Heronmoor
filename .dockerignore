@@ -1,0 +1,11 @@
+.git
+web/node_modules
+web/dist
+__pycache__
+**/__pycache__
+*.db
+.env
+.venv
+brand
+docs
+tests

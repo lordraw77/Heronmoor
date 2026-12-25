@@ -1,0 +1,26 @@
+:root {
+  --night: #14110f;
+  --panel: #201b17;
+  --line: #3b322a;
+  --ink: #f1e7d6;
+  --dim: #a89a86;
+  --lantern: #e0b04a;
+  --on-lantern: #14110f;
+  --heron: #8e9aa3;
+  --life: #7ec26a;
+  --wound: #e0654d;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Source Sans 3", system-ui, sans-serif;
+}
+[data-theme="light"] {
+  --night: #f5efe3;
+  --panel: #fbf7ee;
+  --line: #d8ccb6;
+  --ink: #221d18;
+  --dim: #6b5f4f;
+  --lantern: #855f10;
+  --on-lantern: #fbf7ee;
+  --heron: #4f606c;
+  --life: #38702a;
+  --wound: #a83a25;
+}

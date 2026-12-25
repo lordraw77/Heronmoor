@@ -1,0 +1,34 @@
+schema_version: 2
+id: drowned_bell
+version: 1.3.0
+world: ambermarch
+ruleset: srd-5.2.1
+levels:
+- 1
+- 3
+party_size: 4
+languages:
+- it
+- en
+title: title
+premise: premise
+gm_truth: truth
+clock:
+  id: dam
+  days: 6
+  day_actions: 2
+  night_actions: 1
+  at_zero:
+  - set_flag: dam_broken
+tracks:
+  trust:
+    start: 2
+    min: 0
+    max: 5
+milestones:
+- level: 2
+  when:
+    flag: act1_done
+- level: 3
+  when:
+    flag: act2_done

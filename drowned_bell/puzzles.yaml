@@ -1,0 +1,45 @@
+puzzles:
+- id: bell_code
+  type: knowledge
+  text: puz.code
+  solved_when:
+    flag: bell_code_known
+  hints_disabled_on:
+  - expert
+- id: sluice_wheels
+  type: ordering
+  text: puz.wheels
+  requires:
+    flag: wheels_found
+  items:
+  - oak
+  - heron
+  - moon
+  constraints:
+  - not_last: oak
+  - immediately_after:
+    - heron
+    - moon
+  solution:
+  - oak
+  - moon
+  - heron
+  on_success:
+  - set_flag: wheels_solved
+  - set_flag: village_saved
+  on_fail:
+  - spend_action: 1
+  hints_disabled_on:
+  - expert
+  at: dam
+- id: names
+  type: collection
+  text: puz.names
+  solved_when:
+    any:
+    - flag: all_names
+    - all:
+      - flag: three_names
+      - clue: nodding_drowned
+  hints_disabled_on:
+  - expert

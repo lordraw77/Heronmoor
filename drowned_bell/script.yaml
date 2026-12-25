@@ -1,0 +1,416 @@
+open:
+  inn: 1
+  pier: 1
+  graveyard: 1
+  mill: 1
+  town_hall: 2
+  chapel: 2
+  maud_hut: 2
+  rook_den: 2
+  dam: 2
+  old_harrow: 3
+acts:
+- flag: act1_done
+  day: 3
+  when:
+    all:
+    - clue: empty_graves
+    - flag: done_A
+- flag: act2_done
+  day: 5
+  when:
+    flag: wheels_found
+night_encounters:
+  1: A
+  4: G
+wandering:
+  die: 6
+  'on': 1
+  encounter:
+    1: W1
+    2: W1
+    3: W2
+fights:
+  pier:
+  - enc: B
+  - enc: L
+    when:
+      act: 2
+  graveyard:
+  - enc: I
+  mill:
+  - enc: H
+  chapel:
+  - enc: J
+  town_hall:
+  - enc: M
+    when:
+      not:
+        flag: garrick_exposed
+  - enc: K
+  rook_den:
+  - enc: C
+  dam:
+  - enc: D
+  old_harrow:
+  - enc: F
+  - enc: E
+  - enc: FINALE
+stocking:
+  cache_a:
+  - mill
+  - chapel
+  - pier
+  - maud_hut
+  cache_b:
+  - dam
+  - town_hall
+  - rook_den
+rumors:
+  at: inn
+  pool:
+  - horses
+  - gold
+  - three
+  - silver
+  - checked
+  - jonas
+approaches:
+  C:
+  - id: pay
+    ok:
+    - set_flag: paid_rook
+  - id: warn
+    when:
+      any:
+      - clue: crack
+      - clue: dead_fish
+    check:
+      skill: persuasion
+      dc: 11
+    ok:
+    - set_flag: rook_ally
+  H:
+  - id: smoke
+    check:
+      skill: survival
+      dc: 12
+  I:
+  - id: fire
+    check:
+      skill: survival
+      dc: 13
+  J:
+  - id: light
+    check:
+      skill: insight
+      dc: 13
+    ok:
+    - set_flag: three_names
+  K:
+  - id: password
+    when:
+      flag: wynn_password
+  L:
+  - id: around
+    ok:
+    - spend_action: 1
+  M:
+  - id: calm
+    challenge:
+      skills:
+      - persuasion
+      - insight
+      - stealth
+      dc: 12
+      need: 4
+      max_fail: 3
+    ok:
+    - add_track:
+        trust: 2
+  N:
+  - id: sallow
+    ok:
+    - set_flag: sallow_deal
+    - set_flag: memory_owed
+  O:
+  - id: rook_opens
+    when:
+      flag: rook_ally
+  F:
+  - id: cross
+    challenge:
+      skills:
+      - survival
+      - athletics
+      - perception
+      dc: 12
+      rolls: 3
+      monster: giant_toad
+      advantage_flag: crossing_advantage
+choices:
+- id: elowen
+  at: inn
+  ok:
+  - give: healing_potion
+- id: corin
+  at: inn
+  when:
+    all:
+    - act: 2
+    - not:
+        flag: three_names
+  once: false
+  check:
+    skill: performance
+    dc: 14
+  ok:
+  - set_flag: three_names
+  ko:
+  - spend_action: 1
+- id: lydia
+  at: inn
+  when:
+    all:
+    - act: 2
+    - track: trust
+      gte: 3
+  ok:
+  - set_flag: lydia_helps
+  - clue: closing_order
+- id: garrick
+  at: inn
+  when:
+    act: 2
+  check:
+    skill: insight
+    dc: 13
+  ok:
+  - set_flag: garrick_exposed
+  - add_track:
+      trust: 1
+  ko:
+  - add_track:
+      trust: -1
+- id: barricade
+  at: inn
+  when:
+    all:
+    - act: 2
+    - not:
+        day: 5
+    - not:
+        flag: done_G
+  ok:
+  - set_flag: prep_barricade
+  - spend_action: 1
+- id: watch
+  at: inn
+  when:
+    all:
+    - act: 2
+    - not:
+        day: 5
+    - not:
+        flag: done_G
+    - track: trust
+      gte: 2
+  ok:
+  - set_flag: prep_watch
+  - spend_action: 1
+- id: evacuate
+  at:
+  - inn
+  - town_hall
+  when:
+    all:
+    - act: 2
+    - track: trust
+      gte: 4
+    - not:
+        flag: village_saved
+  ok:
+  - set_flag: village_evacuated
+  - set_flag: village_saved
+- id: agnes
+  at: graveyard
+  check:
+    skill: insight
+    dc: 11
+  ok:
+  - add_track:
+      trust: 1
+- id: flour_report
+  at: mill
+  group: flour
+  ok:
+  - add_track:
+      trust: 1
+- id: flour_shield
+  at: mill
+  group: flour
+  ok:
+  - set_flag: pip_informant
+- id: ring_dead
+  at: mill
+  group: ring
+  when:
+    act: 2
+  ok:
+  - set_flag: drowned_ally
+- id: ring_her
+  at: mill
+  group: ring
+  when:
+    act: 2
+  ok:
+  - add_track:
+      trust: 1
+- id: wynn
+  at: chapel
+  ok:
+  - set_flag: wynn_password
+- id: pages_expose
+  at: chapel
+  group: pages
+  when:
+    clue: torn_register
+  ok:
+  - set_flag: all_names
+- id: pages_persuade
+  at: chapel
+  group: pages
+  when:
+    clue: torn_register
+  check:
+    skill: persuasion
+    dc: 13
+  ok:
+  - set_flag: all_names
+  - set_flag: osric_helps
+- id: ilse
+  at: town_hall
+  when:
+    all:
+    - clue: closing_order
+    - clue: mayor_horses
+  ok:
+  - set_flag: ilse_helps
+  - set_flag: prep_ilse
+- id: accuse
+  at: town_hall
+  when:
+    all:
+    - clue: closing_order
+    - not:
+        flag: crane_exposed
+    - not:
+        flag: silence_bought
+  once: false
+  check:
+    skill: persuasion
+    dc: 12
+  ok:
+  - set_flag: crane_exposed
+  - add_track:
+      trust: 1
+  ko:
+  - add_track:
+      trust: -1
+  - spend_action: 1
+- id: bribe
+  at: town_hall
+  when:
+    all:
+    - act: 2
+    - not:
+        flag: crane_exposed
+  ok:
+  - set_flag: silence_bought
+- id: breath
+  at: maud_hut
+  when:
+    not:
+      item: breathdraught
+  ok:
+  - give: breathdraught
+  - set_flag: bell_code_known
+- id: mother
+  at: maud_hut
+  when:
+    not:
+      flag: crossing_advantage
+  once: false
+  check:
+    skill: athletics
+    dc: 12
+  ok:
+  - set_flag: crossing_advantage
+  - add_track:
+      trust: 1
+  ko:
+  - spend_action: 1
+- id: pond
+  at: maud_hut
+  when:
+    all:
+    - act: 3
+    - not:
+        flag: done_N
+  once: false
+  encounter: N
+- id: cargo_seize
+  at: rook_den
+  group: cargo
+  when:
+    flag: done_C
+  ok:
+  - give: powder
+- id: cargo_let
+  at: rook_den
+  group: cargo
+  when:
+    flag: done_C
+  ok:
+  - give: magic_dagger
+- id: chest
+  at: rook_den
+  when:
+    all:
+    - flag: done_C
+    - not:
+        flag: done_O
+  once: false
+  encounter: O
+- id: jonas
+  at: dam
+  when:
+    not:
+      flag: wheels_found
+  once: false
+  check:
+    skill: persuasion
+    dc: 11
+  ok:
+  - set_flag: wheels_found
+  ko:
+  - spend_action: 1
+- id: blow
+  at: dam
+  when:
+    all:
+    - item: powder
+    - not:
+        flag: village_saved
+  ok:
+  - take: powder
+  - set_flag: mill_lost
+  - set_flag: village_saved
+- id: finn
+  at: old_harrow
+  when:
+    flag: done_FINALE
+  ok:
+  - set_flag: finn_freed
+  - add_track:
+      trust: 1

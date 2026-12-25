@@ -1,0 +1,28 @@
+night_table:
+  die: 8
+  hidden: true
+  entries:
+  - roll: 1
+    id: knock
+    text: ev.knock
+  - roll: 2
+    id: well
+    text: ev.well
+  - roll: 3
+    id: child
+    text: ev.child
+  - roll: 4
+    id: rook_search
+    text: ev.rook_search
+  - roll: 5
+    id: dream
+    text: ev.dream
+  - roll: 6
+    id: fog
+    text: ev.fog
+  - roll: 7
+    id: horses
+    text: ev.horses
+  - roll: 8
+    id: quiet
+    text: ev.quiet

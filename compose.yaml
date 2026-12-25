@@ -1,0 +1,22 @@
+services:
+  heronmoor:
+    build: .
+    image: heronmoor:local
+    restart: unless-stopped
+    ports:
+      - "${HERONMOOR_BIND:-127.0.0.1}:${HERONMOOR_PORT:-8000}:8000"
+    environment:
+      HERONMOOR_PASSWORD: ${HERONMOOR_PASSWORD:?imposta HERONMOOR_PASSWORD nel file .env}
+      HERONMOOR_SOURCE_URL: ${HERONMOOR_SOURCE_URL:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+    volumes:
+      - data:/data
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+
+volumes:
+  data:

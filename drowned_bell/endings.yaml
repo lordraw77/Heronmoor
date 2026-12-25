@@ -1,0 +1,45 @@
+endings:
+- id: too_late
+  priority: 10
+  when:
+    flag: dam_broken
+  text: end.too_late
+- id: truth
+  priority: 20
+  when:
+    all:
+    - flag: wheels_solved
+    - flag: village_saved
+    - flag: names_read
+    - flag: crane_exposed
+    - not:
+        flag: silence_bought
+  text: end.truth
+- id: silence
+  priority: 5
+  when:
+    all:
+    - flag: bellringer_destroyed
+    - not:
+        flag: names_read
+    - not:
+        flag: village_saved
+  text: end.silence
+- id: flight
+  priority: 40
+  when:
+    flag: village_evacuated
+  text: end.flight
+- id: bargain
+  priority: 50
+  when:
+    all:
+    - flag: village_saved
+    - not:
+        flag: crane_exposed
+  text: end.bargain
+- id: saved
+  priority: 90
+  when:
+    flag: village_saved
+  text: end.saved

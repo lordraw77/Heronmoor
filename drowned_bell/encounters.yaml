@@ -1,0 +1,327 @@
+encounters:
+- id: A
+  level: 1
+  name: enc.A
+  monsters:
+    easy:
+      zombie: 1
+    normal:
+      zombie: 3
+    hard:
+      zombie: 3
+    expert:
+      zombie: 4
+  on_win: []
+- id: B
+  level: 1
+  name: enc.B
+  monsters:
+    easy:
+      giant_crab: 1
+      giant_toad: 1
+    normal:
+      giant_crab: 4
+    hard:
+      giant_frog: 1
+      giant_toad: 2
+    expert:
+      giant_crab: 5
+      giant_frog: 1
+  on_win: []
+- id: C
+  level: 2
+  name: enc.C
+  monsters:
+    easy:
+      bandit: 6
+    normal:
+      bandit_captain: 1
+      bandit: 3
+    hard:
+      bandit_captain: 1
+      bandit: 6
+    expert:
+      bandit_captain: 1
+      bandit: 6
+  on_win: []
+  non_combat: enc.C.alt
+  morale:
+    at: half
+    dc: 12
+    result: flee
+  on_flee:
+  - set_flag: alarm_rook
+- id: D
+  level: 2
+  name: enc.D
+  monsters:
+    easy:
+      ghoul: 2
+      zombie: 1
+    normal:
+      ghoul: 2
+      zombie: 1
+    hard:
+      ghoul: 2
+      zombie: 1
+    expert:
+      ghoul: 2
+      zombie: 1
+  on_win: []
+- id: E
+  level: 3
+  name: enc.E
+  monsters:
+    easy:
+      swarm_of_piranhas: 1
+    normal:
+      swarm_of_piranhas: 1
+    hard:
+      swarm_of_piranhas: 1
+    expert:
+      specter: 1
+      swarm_of_piranhas: 1
+  on_win: []
+- id: F
+  level: 3
+  name: enc.F
+  monsters:
+    easy:
+      giant_toad: 2
+    normal:
+      giant_toad: 3
+    hard:
+      giant_toad: 2
+    expert:
+      giant_toad: 2
+      will_o_wisp: 1
+  on_win: []
+  non_combat: enc.F.alt
+- id: G
+  level: 2
+  name: enc.G
+  monsters:
+    easy:
+      zombie: 4
+    normal:
+      zombie: 6
+    hard:
+      zombie: 6
+    expert:
+      ghoul: 1
+      zombie: 4
+  on_win: []
+  non_combat: enc.G.alt
+  minus:
+  - flag: prep_barricade
+    monster: zombie
+  - flag: prep_watch
+    monster: zombie
+  - flag: prep_ilse
+    monster: zombie
+- id: H
+  level: 1
+  name: enc.H
+  monsters:
+    easy:
+      giant_rat: 1
+      swarm_of_rats: 2
+    normal:
+      giant_rat: 5
+    hard:
+      giant_rat: 6
+    expert:
+      giant_rat: 3
+      swarm_of_rats: 4
+  on_win:
+  - give: healing_potion
+  - add_track:
+      trust: 1
+  non_combat: enc.H.alt
+  morale:
+    at: half
+    dc: 10
+    result: flee
+- id: I
+  level: 1
+  name: enc.I
+  monsters:
+    easy:
+      wolf: 3
+    normal:
+      wolf: 2
+      dire_wolf: 1
+    hard:
+      wolf: 2
+      dire_wolf: 1
+    expert:
+      wolf: 2
+      dire_wolf: 1
+  on_win: []
+  non_combat: enc.I.alt
+  morale:
+    at: half
+    dc: 12
+    result: flee
+- id: J
+  level: 2
+  name: enc.J
+  monsters:
+    easy:
+      shadow: 3
+    normal:
+      shadow: 4
+    hard:
+      shadow: 5
+    expert:
+      shadow: 5
+  on_win:
+  - set_flag: three_names
+  non_combat: enc.J.alt
+- id: K
+  level: 2
+  name: enc.K
+  monsters:
+    easy:
+      animated_armor: 1
+      animated_flying_sword: 1
+    normal:
+      animated_armor: 2
+    hard:
+      animated_armor: 2
+      animated_flying_sword: 1
+    expert:
+      animated_armor: 2
+      animated_flying_sword: 1
+  on_win:
+  - set_flag: wheels_found
+  non_combat: enc.K.alt
+- id: L
+  level: 2
+  name: enc.L
+  monsters:
+    easy:
+      giant_spider: 2
+    normal:
+      giant_spider: 2
+      swarm_of_insects: 1
+    hard:
+      giant_spider: 3
+      swarm_of_insects: 1
+    expert:
+      giant_spider: 3
+      swarm_of_insects: 1
+  on_win: []
+  non_combat: enc.L.alt
+- id: M
+  level: 2
+  name: enc.M
+  monsters:
+    easy:
+      tough: 2
+    normal:
+      tough: 2
+    hard:
+      tough: 2
+    expert:
+      tough: 3
+  on_win:
+  - add_track:
+      trust: 2
+  non_combat: enc.M.alt
+  morale:
+    at: half
+    dc: 11
+    result: surrender
+- id: N
+  level: 3
+  name: enc.N
+  monsters:
+    easy:
+      sea_hag: 1
+      giant_frog: 2
+    normal:
+      sea_hag: 1
+      crocodile: 3
+    hard:
+      sea_hag: 1
+      crocodile: 4
+    expert:
+      sea_hag: 1
+      crocodile: 4
+  on_win:
+  - give: clapper
+  non_combat: enc.N.alt
+- id: O
+  level: 3
+  name: enc.O
+  monsters:
+    easy:
+      mimic: 1
+      bandit: 4
+    normal:
+      mimic: 1
+      bandit_captain: 1
+    hard:
+      mimic: 1
+      bandit_captain: 1
+      bandit: 3
+    expert:
+      mimic: 1
+      bandit_captain: 1
+      bandit: 3
+  on_win:
+  - give: lantern
+  non_combat: enc.O.alt
+  morale:
+    at: half
+    dc: 11
+    result: surrender
+  alarm:
+    flag: alarm_rook
+    add:
+      bandit: 2
+    prepared: true
+- id: FINALE
+  level: 3
+  name: enc.FINALE
+  monsters:
+    easy:
+      bellringer: 1
+    normal:
+      bellringer: 1
+    hard:
+      bellringer: 1
+    expert:
+      bellringer: 1
+  on_win: []
+  non_combat: enc.FINALE.alt
+- id: W1
+  level: 1
+  name: enc.W1
+  monsters:
+    easy:
+      giant_rat: 2
+    normal:
+      giant_rat: 3
+    hard:
+      swarm_of_rats: 2
+    expert:
+      giant_rat: 2
+      swarm_of_rats: 2
+  on_win: []
+  repeat: true
+- id: W2
+  level: 3
+  name: enc.W2
+  monsters:
+    easy:
+      skeleton: 2
+    normal:
+      skeleton: 3
+    hard:
+      skeleton: 4
+    expert:
+      skeleton: 5
+  on_win: []
+  repeat: true

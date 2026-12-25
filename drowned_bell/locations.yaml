@@ -1,0 +1,123 @@
+locations:
+- id: inn
+  name: loc.inn
+  encounters:
+  - G
+  clues:
+  - nodding_drowned
+  on_success: []
+  check:
+    skill: persuasion
+    dc: 10
+  on_fail:
+  - spend_action: 1
+- id: pier
+  name: loc.pier
+  encounters:
+  - A
+  - B
+  - L
+  clues:
+  - dead_fish
+  on_success: []
+  check:
+    skill: survival
+    dc: 12
+  on_fail:
+  - spend_action: 1
+- id: graveyard
+  name: loc.graveyard
+  encounters:
+  - I
+  clues:
+  - empty_graves
+  - mayor_horses
+  on_success: []
+  check:
+    skill: investigation
+    dc: 10
+  on_fail:
+  - spend_action: 1
+- id: mill
+  name: loc.mill
+  encounters:
+  - H
+  clues: []
+  on_success:
+  - add_track:
+      trust: 1
+  check:
+    skill: athletics
+    dc: 12
+  on_fail:
+  - spend_action: 1
+- id: town_hall
+  name: loc.town_hall
+  encounters:
+  - K
+  - M
+  clues:
+  - closing_order
+  on_success: []
+  check:
+    skill: stealth
+    dc: 15
+  on_fail:
+  - spend_action: 1
+- id: chapel
+  name: loc.chapel
+  encounters:
+  - J
+  clues:
+  - torn_register
+  on_success: []
+  check:
+    skill: insight
+    dc: 13
+  on_fail:
+  - spend_action: 1
+- id: maud_hut
+  name: loc.maud_hut
+  encounters:
+  - N
+  clues:
+  - maud_story
+  on_success:
+  - set_flag: bell_code_known
+  check:
+    skill: performance
+    dc: 10
+  on_fail:
+  - spend_action: 1
+- id: rook_den
+  name: loc.rook_den
+  encounters:
+  - C
+  - O
+  clues: []
+  on_success: []
+- id: dam
+  name: loc.dam
+  encounters:
+  - D
+  clues:
+  - crack
+  - keeper_diary
+  on_success:
+  - set_flag: wheels_found
+  check:
+    skill: perception
+    dc: 12
+  on_fail:
+  - spend_action: 1
+- id: old_harrow
+  name: loc.old_harrow
+  encounters:
+  - F
+  - E
+  - FINALE
+  clues:
+  - drowned_name
+  on_success: []
+  requires:
+    item: breathdraught

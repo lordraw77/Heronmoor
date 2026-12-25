@@ -1,0 +1,137 @@
+npcs:
+- id: elowen
+  name: Elowen Thorne
+  role: npc.elowen.role
+  goal: npc.elowen.goal
+  secret: npc.elowen.secret
+  attitude: neutral
+- id: finn
+  name: Finn Thorne
+  role: npc.finn.role
+  goal: npc.finn.goal
+  secret: npc.finn.secret
+  attitude: neutral
+- id: crane
+  name: Aldous Crane
+  role: npc.crane.role
+  goal: npc.crane.goal
+  secret: npc.crane.secret
+  attitude: neutral
+- id: maud
+  name: Maud Fenwick
+  role: npc.maud.role
+  goal: npc.maud.goal
+  secret: npc.maud.secret
+  attitude: neutral
+- id: osric
+  name: Father Osric
+  role: npc.osric.role
+  goal: npc.osric.goal
+  secret: npc.osric.secret
+  attitude: neutral
+- id: rook
+  name: Rook
+  role: npc.rook.role
+  goal: npc.rook.goal
+  secret: npc.rook.secret
+  attitude: neutral
+- id: hattie
+  name: Hattie Bell
+  role: npc.hattie.role
+  goal: npc.hattie.goal
+  secret: npc.hattie.secret
+  attitude: neutral
+- id: bracken
+  name: Bracken
+  role: npc.bracken.role
+  goal: npc.bracken.goal
+  secret: npc.bracken.secret
+  attitude: neutral
+- id: ilse
+  name: Ilse Marrow
+  role: npc.ilse.role
+  goal: npc.ilse.goal
+  secret: npc.ilse.secret
+  attitude: neutral
+- id: percival
+  name: Percival Lowe
+  role: npc.percival.role
+  goal: npc.percival.goal
+  secret: npc.percival.secret
+  attitude: neutral
+- id: agnes
+  name: Agnes Crowe
+  role: npc.agnes.role
+  goal: npc.agnes.goal
+  secret: npc.agnes.secret
+  attitude: neutral
+- id: pip
+  name: Pip
+  role: npc.pip.role
+  goal: npc.pip.goal
+  secret: npc.pip.secret
+  attitude: neutral
+- id: jonas
+  name: Jonas Reed
+  role: npc.jonas.role
+  goal: npc.jonas.goal
+  secret: npc.jonas.secret
+  attitude: neutral
+- id: wynn
+  name: Sister Wynn
+  role: npc.wynn.role
+  goal: npc.wynn.goal
+  secret: npc.wynn.secret
+  attitude: neutral
+- id: garrick
+  name: Garrick Vale
+  role: npc.garrick.role
+  goal: npc.garrick.goal
+  secret: npc.garrick.secret
+  attitude: neutral
+- id: lydia
+  name: Lydia Crane
+  role: npc.lydia.role
+  goal: npc.lydia.goal
+  secret: npc.lydia.secret
+  attitude: neutral
+- id: corin
+  name: Corin Ashby
+  role: npc.corin.role
+  goal: npc.corin.goal
+  secret: npc.corin.secret
+  attitude: neutral
+- id: sallow
+  name: Mother Sallow
+  role: npc.sallow.role
+  goal: npc.sallow.goal
+  secret: npc.sallow.secret
+  attitude: neutral
+threads:
+- id: lydia_trusts
+  npc: lydia
+  when:
+    track: trust
+    gte: 3
+  effects:
+  - set_flag: lydia_helps
+- id: garrick_funds_rook
+  npc: garrick
+  when:
+    flag: garrick_exposed
+  effects:
+  - set_flag: rook_split
+- id: ilse_joins
+  npc: ilse
+  when:
+    all:
+    - clue: closing_order
+    - clue: mayor_horses
+  effects:
+  - set_flag: ilse_helps
+- id: sallow_bargain
+  npc: sallow
+  when:
+    flag: sallow_deal
+  effects:
+  - set_flag: memory_owed

@@ -1,0 +1,258 @@
+title: The Drowned Bell
+premise: In Harrowmere a bell tolls every night from Old Harrow, drowned sixty years ago. Finn Thorne went to find
+  it and never came back.
+truth: 'The mayor''s grandfather shut the dam knowing people were below. 23 died. The dam is cracked: the bell is
+  a warning.'
+npc.elowen.role: Innkeeper
+npc.elowen.goal: To find her brother
+npc.elowen.secret: Hears her name at night
+npc.finn.role: Missing
+npc.finn.goal: To get home
+npc.finn.secret: Alive in the bell tower
+npc.crane.role: Mayor
+npc.crane.goal: The past left alone
+npc.crane.secret: Has seen the crack
+npc.maud.role: Ferrywoman
+npc.maud.goal: To bury her mother
+npc.maud.secret: Watched the dam close
+npc.osric.role: Priest
+npc.osric.goal: To silence the bell
+npc.osric.secret: Tore the register
+npc.rook.role: Smuggler boss
+npc.rook.goal: Cargo and silence
+npc.rook.secret: Works for Crane
+npc.hattie.role: Miller
+npc.hattie.goal: A family ring
+npc.hattie.secret: Talks to a drowned man
+npc.bracken.role: Finn's dog
+npc.bracken.goal: His master
+npc.bracken.secret: Can track the boat
+npc.ilse.role: Watch sergeant
+npc.ilse.goal: Order in the village
+npc.ilse.secret: Doubts Crane
+npc.percival.role: Doctor
+npc.percival.goal: To cure the lake fever
+npc.percival.secret: Studies a drowned body
+npc.agnes.role: Widow
+npc.agnes.goal: Her husband back
+npc.agnes.secret: Leaves her door open to the dead
+npc.pip.role: Hungry boy
+npc.pip.goal: Food
+npc.pip.secret: Knows every tunnel
+npc.jonas.role: Keeper's grandson
+npc.jonas.goal: To redeem his grandfather
+npc.jonas.secret: Holds the wheel key
+npc.wynn.role: Archivist
+npc.wynn.goal: To save the records
+npc.wynn.secret: Copied the order
+npc.garrick.role: Merchant
+npc.garrick.goal: To buy the houses
+npc.garrick.secret: Spreads panic
+npc.lydia.role: Mayor's daughter
+npc.lydia.goal: The truth
+npc.lydia.secret: Steals the keys
+npc.corin.role: Storyteller
+npc.corin.goal: A great ballad
+npc.corin.secret: Knows half the names
+npc.sallow.role: Reed hag
+npc.sallow.goal: Souls for her pool
+npc.sallow.secret: Wants the dam to fall
+loc.inn: The Grey Heron inn
+loc.pier: Pier and reeds
+loc.graveyard: Hill graveyard
+loc.mill: Mill
+loc.town_hall: Town hall
+loc.chapel: Chapel
+loc.maud_hut: Maud's hut
+loc.rook_den: Rook's den
+loc.dam: Dam and tunnels
+loc.old_harrow: Old Harrow
+clue.closing_order: Signed closing order
+clue.maud_story: Maud's account
+clue.keeper_diary: Keeper's diary
+clue.crack: The crack
+clue.dead_fish: Dead fish downstream
+clue.mayor_horses: The mayor's horses moved uphill
+clue.empty_graves: 23 empty graves
+clue.torn_register: Torn register
+clue.drowned_name: A drowned man repeats a name
+clue.nodding_drowned: Corin sings half the names
+enc.A: Drowned at the pier
+enc.B: Finn's boat
+enc.C: Rook's men
+enc.C.alt: Pay 50 gp or warn him of the flood
+enc.D: The tunnel
+enc.E: The drowned nave
+enc.F: Crossing in fog
+enc.F.alt: Pass three group checks
+enc.G: Raid on the inn
+enc.G.alt: Each barricade removes one enemy
+enc.H: Mill cellar
+enc.H.alt: Smoke or bait
+enc.I: Wolves in the graveyard
+enc.I.alt: Fire or Animal Handling DC 13
+enc.J: Shadows in the crypt
+enc.J.alt: Light and names read aloud
+enc.K: Archive guardians
+enc.K.alt: Sister Wynn's password
+enc.L: Spiders in the willows
+enc.L.alt: Go around, spending an action
+enc.M: Market riot
+enc.M.alt: 4 successes before 3 failures
+enc.N: Mother Sallow's pool
+enc.N.alt: Bargain
+enc.O: Rook's cave
+enc.O.alt: Make Rook open the chest
+enc.FINALE: The Bellringer
+enc.FINALE.alt: Read the 23 names
+mon.bellringer: The Bellringer
+quest.ring: Hattie's ring
+quest.ring.to_dead: Give it to the dead man
+quest.ring.to_her: Give it to her
+quest.flour: The missing flour
+quest.flour.report: Report him
+quest.flour.shield: Shield him
+quest.pages: Osric's pages
+quest.pages.expose: Expose him
+quest.pages.persuade: Persuade him
+quest.mother: Maud's mother
+quest.mother.recover: Recover the bones
+quest.cargo: Rook's cargo
+quest.cargo.seize: Seize it
+quest.cargo.let: Let it pass
+quest.save: Save the village
+quest.save.evac: Evacuate
+quest.save.sluice: Open the sluices
+quest.save.blow: Blast a spillway
+puz.code: 'Strokes: 1 death, 2 feast, 3 flood.'
+puz.wheels: The oak never drinks last. The heron follows right after the moon.
+puz.names: Rebuild the 23 names.
+ev.knock: A drowned villager knocks
+ev.well: Dead fish in the well
+ev.child: A child vanishes
+ev.rook_search: Rook's men search
+ev.dream: Tobias's dream
+ev.fog: Thick fog
+ev.horses: Crane's horses move uphill
+ev.quiet: A quiet night
+item.lantern: Lantern of the Drowned
+item.clapper: Tobias's Clapper
+item.breathdraught: Maud's Breathdraught
+item.healing_potion: Healing potion
+item.powder: Blasting powder
+item.magic_dagger: Magic dagger
+end.too_late: Too late
+end.truth: Truth saves
+end.silence: Silence
+end.flight: Flight
+end.bargain: The bargain
+end.saved: The village is saved
+ch.elowen: Talk to Elowen
+ch.elowen.ok: '''Bring Finn home.'' She hands you a potion she was keeping for him.'
+ch.corin: Have Corin sing his ballad
+ch.corin.ok: 'Verse after verse, names come out: the missing ones.'
+ch.corin.ko: 'Corin stops halfway: his memory fails him tonight.'
+ch.lydia: Talk to Lydia Crane
+ch.lydia.ok: 'Lydia has taken her father''s keys: she brings you the order to close the dam.'
+ch.garrick: Unmask Garrick the merchant
+ch.garrick.ok: 'He contradicts himself before everyone: he pays those who spread panic.'
+ch.garrick.ko: Without proof you look like strangers picking a quarrel.
+ch.barricade: Barricade the inn (1 action)
+ch.barricade.ok: Tables against the windows, planks across the door.
+ch.watch: Set up a night watch (1 action)
+ch.watch.ok: Three villagers with pitchforks take turns.
+ch.evacuate: Lead the evacuation of the village
+ch.evacuate.ok: 'Carts, blankets, lanterns: Harrowmere climbs the hill before the flood.'
+ch.agnes: Talk to Agnes, the widow
+ch.agnes.ok: She admits she leaves her door open at night. You persuade her to shut it, and word gets round.
+ch.agnes.ko: Agnes turns her back on you.
+ch.flour_report: 'The missing flour: report Pip'
+ch.flour_report.ok: Hattie thanks you. The boy will not look at you again.
+ch.flour_shield: 'The missing flour: cover for Pip'
+ch.flour_shield.ok: '''I know every tunnel,'' he whispers. You have an informer.'
+ch.ring_dead: 'Hattie''s ring: give it to the dead man'
+ch.ring_dead.ok: 'The drowned man closes his hand on the ring and bows: he owes you.'
+ch.ring_her: 'Hattie''s ring: return it to her'
+ch.ring_her.ok: Hattie weeps, then tells everyone you can be trusted.
+ch.wynn: Help Sister Wynn save the records
+ch.wynn.ok: In return she gives you the archive guardians' password.
+ch.pages_expose: 'Osric''s pages: expose him'
+ch.pages_expose.ok: 'The torn pages are in his cassock: every name is there.'
+ch.pages_persuade: 'Osric''s pages: persuade him'
+ch.pages_persuade.ok: He gives you the pages and promises to read beside you.
+ch.pages_persuade.ko: Osric denies everything and locks himself in the vestry.
+ch.ilse: Show Sergeant Ilse the evidence
+ch.ilse.ok: 'Ilse reads twice, then removes the mayor''s badge: she is with you.'
+ch.accuse: Accuse Crane in public
+ch.accuse.ok: The square hears the order his grandfather signed. Crane has no answer.
+ch.accuse.ko: Crane turns the square against you.
+ch.bribe: Take Crane's 300 coins to keep quiet
+ch.bribe.ok: The gold is heavy. You will not speak of that order again.
+ch.breath: Ask Maud for the breathing draught
+ch.breath.ok: '''One hour under the water. Not a minute more.'''
+ch.mother: Recover the bones of Maud's mother
+ch.mother.ok: Maud buries them and teaches you the lake's currents.
+ch.mother.ko: 'The mud holds on: you will have to try again.'
+ch.pond: Go to Mother Sallow's pond
+ch.cargo_seize: 'Rook''s cargo: seize it'
+ch.cargo_seize.ok: Among the crates, blasting powder.
+ch.cargo_let: 'Rook''s cargo: let it through'
+ch.cargo_let.ok: 'Rook pays in kind: a dagger that never rusts.'
+ch.chest: Open Rook's strongbox
+ch.jonas: Talk to Jonas, the keeper's grandson
+ch.jonas.ok: He leads you to the sluice wheels and hands over the key.
+ch.jonas.ko: '''I do not trust you yet.'''
+ch.blow: Blast a spillway with the powder
+ch.blow.ok: The water bursts towards the mill. The village is saved, the mill is not.
+ch.finn: Free Finn from the bell tower
+ch.finn.ok: He is alive. He clings to you and you rise together.
+ch.pay: Pay 50 gold coins
+ch.pay.ok: Rook's men step aside.
+ch.warn: 'Warn Rook: the flood will take his den'
+ch.warn.ok: Rook turns pale. From now on he is on your side.
+ch.warn.ko: '''Nice story.'' He reaches for his blade.'
+ch.smoke: Smoke the rats out
+ch.smoke.ok: They pour out through the grate.
+ch.smoke.ko: 'The smoke drives them wild: they leap at you.'
+ch.fire: Drive the wolves off with fire
+ch.fire.ok: The wolves back into the dark.
+ch.fire.ko: The torch goes out.
+ch.light: Raise a light and read the names
+ch.light.ok: The shadows stop to listen, then fade. Three names remain on the wall.
+ch.light.ko: 'Your voice shakes: the shadows lunge.'
+ch.password: Speak the password
+ch.password.ok: The suits of armour fall still.
+ch.around: Go round the spiders (1 action)
+ch.around.ok: A long way round through the mud.
+ch.calm: Calm the crowd (4 successes before 3 failures)
+ch.calm.ok: The crowd lowers its clubs and asks what to do.
+ch.calm.ko: 'The square erupts: Garrick''s toughs step forward.'
+ch.sallow: Give up a memory in exchange for the clapper
+ch.sallow.ok: The hag savours something you will never recall, and hands you Tobias's clapper.
+ch.rook_opens: Make Rook open it
+ch.rook_opens.ok: The mimic knows its master. Inside is the lantern of the drowned.
+ch.cross: Cross in the fog (3 checks)
+ch.cross.ok: The boat reaches the tower with nothing climbing aboard.
+rumor.horses: '''The mayor has already moved his horses uphill.'''
+rumor.gold: '''Finn ran off with the smugglers'' gold.'''
+rumor.three: '''Three strokes, my grandfather said, mean flood.'''
+rumor.silver: '''The drowned fear nothing but silver.'''
+rumor.checked: '''They checked the dam in spring: it is sound.'''
+rumor.jonas: '''The keeper''s grandson still has a key.'''
+enc.W1: Something moves in the dark
+enc.W2: Bones rising from the mud
+puz.sluice_wheels.ok: 'The sluices groan open: the lake falls. The dam will hold.'
+puz.sluice_wheels.ko: The wheels jam and the water rises. You will have to come back.
+wheel.oak: Oak
+wheel.heron: Heron
+wheel.moon: Moon
+end.truth.long: The dam is open, the twenty-three names have been spoken aloud and Crane answers for what his family
+  did. The bell falls silent.
+end.flight.long: From the hill Harrowmere watches the water cover its houses. Everyone lives. Old Harrow will be
+  forgotten.
+end.bargain.long: The village is saved and the secret stays buried. On some nights the bell will ring again.
+end.saved.long: The village is safe. Not everything was said, but Harrowmere will still be there tomorrow.
+end.silence.long: The Bellringer is destroyed and no one understood the warning. Three nights later, with no bell
+  to ring, the dam gives way.
+end.too_late.long: The dam breaks. Those who can run survive.
+end.lost.long: The party has fallen. The bell keeps ringing.

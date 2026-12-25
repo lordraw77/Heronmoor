@@ -1,0 +1,85 @@
+quests:
+- id: ring
+  name: quest.ring
+  giver: hattie
+  choices:
+  - id: to_dead
+    text: quest.ring.to_dead
+    effects:
+    - set_flag: drowned_ally
+  - id: to_her
+    text: quest.ring.to_her
+    effects:
+    - add_track:
+        trust: 1
+- id: flour
+  name: quest.flour
+  giver: pip
+  choices:
+  - id: report
+    text: quest.flour.report
+    effects:
+    - add_track:
+        trust: 1
+  - id: shield
+    text: quest.flour.shield
+    effects:
+    - set_flag: pip_informant
+- id: pages
+  name: quest.pages
+  giver: osric
+  choices:
+  - id: expose
+    text: quest.pages.expose
+    effects:
+    - set_flag: all_names
+  - id: persuade
+    text: quest.pages.persuade
+    effects:
+    - set_flag: all_names
+    - set_flag: osric_helps
+- id: mother
+  name: quest.mother
+  giver: maud
+  choices:
+  - id: recover
+    text: quest.mother.recover
+    effects:
+    - set_flag: crossing_advantage
+- id: cargo
+  name: quest.cargo
+  giver: rook
+  choices:
+  - id: seize
+    text: quest.cargo.seize
+    effects:
+    - give: powder
+  - id: let
+    text: quest.cargo.let
+    effects:
+    - give: magic_dagger
+- id: save_village
+  name: quest.save
+  giver: elowen
+  choices:
+  - id: evacuate
+    text: quest.save.evac
+    requires:
+      track: trust
+      gte: 4
+    effects:
+    - set_flag: village_evacuated
+    - set_flag: village_saved
+  - id: open_sluices
+    text: quest.save.sluice
+    requires:
+      flag: wheels_solved
+    effects:
+    - set_flag: village_saved
+  - id: blow_spillway
+    text: quest.save.blow
+    requires:
+      item: powder
+    effects:
+    - set_flag: village_saved
+    - set_flag: mill_lost

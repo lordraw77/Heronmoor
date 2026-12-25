@@ -1,0 +1,73 @@
+srd_xp:
+  zombie: 50
+  skeleton: 50
+  giant_rat: 25
+  swarm_of_rats: 50
+  giant_frog: 50
+  giant_crab: 25
+  giant_toad: 200
+  wolf: 50
+  dire_wolf: 200
+  bandit: 25
+  bandit_captain: 450
+  ghoul: 200
+  ghast: 450
+  swarm_of_piranhas: 200
+  specter: 200
+  will_o_wisp: 450
+  shadow: 100
+  animated_armor: 200
+  animated_flying_sword: 50
+  giant_spider: 200
+  swarm_of_insects: 100
+  tough: 100
+  sea_hag: 450
+  crocodile: 100
+  ochre_jelly: 450
+  mimic: 450
+homebrew:
+- id: bellringer
+  name: mon.bellringer
+  xp: 700
+  ac: 14
+  hp:
+    easy: 60
+    normal: 85
+    hard: 85
+    expert: 85
+  speed:
+    walk: 30
+    swim: 40
+  abilities:
+    str: 16
+    dex: 12
+    con: 16
+    int: 10
+    wis: 14
+    cha: 15
+  attacks:
+  - id: clapper_strike
+    count: 2
+    to_hit: 5
+    damage: 1d8+3
+  phases:
+  - below_hp: 55
+    action:
+      id: toll
+      recharge:
+      - 5
+      - 6
+      radius: 20
+      save:
+        ability: con
+        dc: 13
+      damage: 3d8
+      type: thunder
+      half_on_success: true
+  - below_hp: 25
+    challenge:
+      skill: charisma
+      dc: 13
+      successes: 3
+    effects:
+    - set_flag: names_read
