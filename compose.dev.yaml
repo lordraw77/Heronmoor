@@ -9,7 +9,7 @@ services:
     volumes:
       - .:/app
       - data:/data
-    ports: ["127.0.0.1:8000:8000"]
+    ports: ["8888:8000"]
     environment:
       HERONMOOR_PASSWORD: ${HERONMOOR_DEV_PASSWORD:-}
       LLM_BASE_URL: ${LLM_BASE_URL:-}
@@ -22,7 +22,7 @@ services:
     volumes:
       - .:/app
       - node_modules:/app/web/node_modules
-    ports: ["127.0.0.1:5173:5173"]
+    ports: ["5173:5173"]
     environment:
       API_URL: http://api:8000
     depends_on: [api]
