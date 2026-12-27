@@ -32,6 +32,9 @@ class Login(BaseModel):
     password: str
     code: str = ''
 
+class Seat(BaseModel):
+    hero: str
+
 class Say(BaseModel):
     text: str
     npc: str | None = None
@@ -85,7 +88,20 @@ def facts(p, st, npc=None):
     lines.append(f"Day {st['day']}. Clues found: " + ('; '.join(p.t('clue.' + c) for c in st['clues']) or 'none') + '.')
     return '\n'.join(lines)
 
-def view(store, cid, lang):
+def offered(st, player):
+    """The commands this player may give. player: (user id, is host), or None without accounts."""
+    todo = game.actions(DATA, st)
+    return todo if player is None else [a for a in todo if game.may(st, a, *player)]
+
+def table(st, player):
+    """The online party as one player sees it: names only, no account ids."""
+    if st['control'] != 'party': return None
+    waiting = (st['pending'] or {}).get('actor', st['actor']) if st['phase'] in ('fight', 'roll', 'reaction') else None
+    return {'me': game.seat_of(st, player[0]), 'host': player[1],
+            'seats': {hero: s['name'] for hero, s in st['seats'].items()},
+            'waiting': st['seats'].get(waiting, {}).get('name')}
+
+def view(store, cid, lang, player=None):
     st = store.load(cid)
     p = present(store, cid, st, lang)
     fight = None
@@ -108,24 +124,24 @@ def view(store, cid, lang):
                    'trust': st['tracks']['trust'], 'difficulty': p.u[st['difficulty']], 'potions': st['items']['healing_potion']},
         'party': [{'id': c['id'], 'name': c['name'], 'cls': c['class'], 'cur': c['cur'], 'max': c['max'], 'ac': c['ac'],
                    'slots': c.get('slots', 0), 'slots_left': c['slots_left'], 'dead': c['dead'],
-                   'mine': st['control'] == 'all' or c['id'] == st['hero'],
+                   'mine': st['control'] == 'all' or (c['id'] == game.seat_of(st, player[0]) if st['control'] == 'party' else c['id'] == st['hero']),
                    'conditions': [p.word(x['name']) for x in c['conditions'] if x['name'] != 'marked']} for c in st['party']],
-        'actor': st['actor'], 'fight': fight, 'model': llm.enabled(),
+        'actor': st['actor'], 'fight': fight, 'model': llm.enabled(), 'table': table(st, player),
         'npcs': [{'id': n['id'], 'name': n['name'], 'role': p.t(n['role'])} for n in npcs_here(st)],
         'pending': pend and {'id': pend['id'], 'actor': pend['actor'], 'mode': pend.get('mode', 0), 'kind': pend['kind']},
         'places': [{'id': l['id'], 'name': p.t('loc.' + l['id']), 'seen': l['id'] in st['visited']}
                    for l in DATA['locations']['locations'] if l['id'] in game.open_places(DATA, st)],
         'clues': [p.t('clue.' + c) for c in st['clues']],
-        'actions': [{'cmd': a, 'label': p.label(a)} for a in game.actions(DATA, st)],
+        'actions': [{'cmd': a, 'label': p.label(a)} for a in offered(st, player)],
     }
 
-async def played(store, lang, cid, events):
+async def played(store, lang, cid, events, narrate=True):
     """Public events of a command, with their text and what is needed to animate them."""
     p = present(store, cid, store.load(cid), lang)
     out, by_seq = [], {}
     for e in events:
         if e['visibility'] != 'all' or e['type'] == 'queue': continue
-        d = {'type': e['type'], 'payload': {k: v for k, v in e['payload'].items() if k not in ('then', 'hit_roll', 'stock', 'rumors')},
+        d = {'type': e['type'], 'payload': {k: v for k, v in e['payload'].items() if k not in ('then', 'hit_roll', 'stock', 'rumors', 'user')},
              'text': p.line(e)}
         by_seq[e['seq']] = d
         if e['type'] == 'encounter_started':
@@ -141,7 +157,7 @@ async def played(store, lang, cid, events):
             d['unit'] = foe_unit(p, f"{kind}_{f['n']}", kind, f['pos'])
         out.append(d)
     missing = {s: f for s, f in p.wanted.items() if s in by_seq and s not in p.narrations}
-    if llm.enabled() and missing:
+    if narrate and llm.enabled() and missing:
         texts = await asyncio.gather(*(run_in_threadpool(llm.narrate, f, lang) for f in missing.values()))
         narrated = {s: t for s, t in zip(missing, texts) if t}
         store.save_narrations(cid, lang, narrated)
@@ -243,9 +259,15 @@ def build(db, password=None, auth=None):
 
     def lang_ok(lang): return lang if lang in ('it', 'en') else 'it'
 
+    def player(cid, uid): return None if uid is None else (uid, users.owns(cid, uid))
+
+    def seat(cid, hero, uid, name, lang):
+        try: return store.seat(cid, hero, uid, name)[1]
+        except game.Rejected as e: raise HTTPException(409, error_text(str(e), lang))
+
     def check(cid, lang, uid):
         try:
-            if users and not users.owns(cid, uid): raise ValueError     # someone else's game does not exist
+            if users and not users.plays(cid, uid): raise ValueError    # someone else's game does not exist
             store.load(cid)
         except (TypeError, ValueError): raise HTTPException(404, error_text('game not found or from another version', lang))
 
@@ -269,31 +291,51 @@ def build(db, password=None, auth=None):
         lang = lang_ok(lang)
         uid = signed_in(request, lang)
         if body.difficulty not in LEVELS: raise HTTPException(400, error_text('invalid difficulty', lang))
+        if body.control == 'party' and not users: raise HTTPException(400, error_text('online games need accounts', lang))
         try: cid = store.create(body.difficulty, body.control, body.hero, build=body.build)
         except ValueError as e: raise HTTPException(400, error_text(str(e), lang))
         if users: users.claim(cid, uid)
+        if body.control == 'party': seat(cid, body.hero, uid, users.user(request.cookies.get(SESSION))[1], lang)
         return {'id': cid}
 
     @app.get('/api/games/{cid}')
     async def get(cid: str, request: Request, lang: str = 'it'):
         lang = lang_ok(lang)
-        check(cid, lang, signed_in(request, lang))
+        uid = signed_in(request, lang)
+        check(cid, lang, uid)
         p = present(store, cid, store.load(cid), lang)
-        return {'view': view(store, cid, lang), 'log': journal(store, cid, p)[-30:]}
+        return {'view': view(store, cid, lang, player(cid, uid)), 'log': journal(store, cid, p)[-30:]}
+
+    @app.get('/api/games/{cid}/updates')
+    async def updates(cid: str, after: int, request: Request, lang: str = 'it'):
+        """What the other players did since event number `after`."""
+        lang = lang_ok(lang)
+        uid = signed_in(request, lang)
+        check(cid, lang, uid)
+        seq = store.load(cid)['seq']
+        if seq <= after: return {'seq': seq}
+        events = store.events(cid, after)
+        return {'seq': seq, 'events': await played(store, lang, cid, events if len(events) <= 150 else [], narrate=False),
+                'view': view(store, cid, lang, player(cid, uid))}
 
     @app.post('/api/games/{cid}/command')
     async def command(cid: str, body: Command, request: Request, lang: str = 'it'):
         lang = lang_ok(lang)
-        check(cid, lang, signed_in(request, lang))
+        uid = signed_in(request, lang)
+        check(cid, lang, uid)
+        st = store.load(cid)
+        if body.command in game.actions(DATA, st) and body.command not in offered(st, player(cid, uid)):
+            raise HTTPException(403, error_text('not your turn', lang))
         try: _, events = store.execute(cid, dict(body.command, campaign_seq=body.seq))
         except game.Rejected as e: raise HTTPException(409, error_text(str(e), lang))
-        return {'events': await played(store, lang, cid, events), 'view': view(store, cid, lang)}
+        return {'events': await played(store, lang, cid, events), 'view': view(store, cid, lang, player(cid, uid))}
 
     @app.post('/api/games/{cid}/say')
     async def say(cid: str, body: Say, request: Request, lang: str = 'it'):
         """Free text. Never changes the game: an action is only proposed, the player confirms it."""
         lang = lang_ok(lang)
-        check(cid, lang, signed_in(request, lang))
+        uid = signed_in(request, lang)
+        check(cid, lang, uid)
         def fail(code, message): raise HTTPException(code, error_text(message, lang))
         if not llm.enabled(): fail(409, 'no model configured')
         text = body.text.strip()
@@ -307,15 +349,62 @@ def build(db, password=None, auth=None):
             if not reply: fail(503, 'the model did not answer')
             store.save_chat(cid, npc['id'], text, reply)
             return {'reply': reply, 'speaker': npc['name']}
-        offered = [a for a in game.actions(DATA, st) if a['type'] not in ('move', 'roll', 'react')]
-        labels = [p.label(a) + (f" -> {p.name(a['target'])}" if a.get('target') else '') for a in offered]
-        picked = await run_in_threadpool(llm.interpret, text, labels) if offered else None
-        if picked is not None: return {'action': {'cmd': offered[picked], 'label': labels[picked]}}
+        todo = [a for a in offered(st, player(cid, uid)) if a['type'] not in ('move', 'roll', 'react')]
+        labels = [p.label(a) + (f" -> {p.name(a['target'])}" if a.get('target') else '') for a in todo]
+        picked = await run_in_threadpool(llm.interpret, text, labels) if todo else None
+        if picked is not None: return {'action': {'cmd': todo[picked], 'label': labels[picked]}}
         context = facts(p, st) + f"\nRight now: {p.prompt()}\nPossible actions: {', '.join(labels) or 'none'}\nRecent events:\n" \
             + '\n'.join(journal(store, cid, p)[-8:])
         reply = await run_in_threadpool(llm.answer, context, text, lang)
         if not reply: fail(503, 'the model did not answer')
         return {'reply': reply, 'speaker': None}
+
+    if users:
+        def hosted(cid, request, lang):
+            uid = signed_in(request, lang)
+            check(cid, lang, uid)
+            return uid, users.owns(cid, uid)
+
+        @app.post('/api/games/{cid}/invite')
+        async def invite(cid: str, request: Request, lang: str = 'it'):
+            lang = lang_ok(lang)
+            if not hosted(cid, request, lang)[1]: raise HTTPException(403, error_text('only the host can do this', lang))
+            if store.header(cid)['control'] != 'party': raise HTTPException(409, error_text('this game takes no players', lang))
+            return {'token': users.invite(cid)}
+
+        @app.post('/api/games/{cid}/release')
+        async def release(cid: str, body: Seat, request: Request, lang: str = 'it'):
+            """A player leaves their own seat; the host can free anybody's."""
+            lang = lang_ok(lang)
+            uid, host = hosted(cid, request, lang)
+            if not host and game.seat_of(store.load(cid), uid) != body.hero:
+                raise HTTPException(403, error_text('only the host can do this', lang))
+            seat(cid, body.hero, None, None, lang)
+            return {'ok': True}
+
+        def invitation(token, lang):
+            cid = users.invited(token)
+            try: return cid, store.load(cid)
+            except (TypeError, ValueError): raise HTTPException(404, error_text('invitation not valid', lang))
+
+        @app.get('/api/join/{token}')
+        async def join_info(token: str, request: Request, lang: str = 'it'):
+            lang = lang_ok(lang)
+            uid = signed_in(request, lang)
+            cid, st = invitation(token, lang)
+            return {'id': cid, 'seated': game.seat_of(st, uid),
+                    'party': [{'id': c['id'], 'name': c['name'], 'player': st['seats'].get(c['id'], {}).get('name')}
+                              for c in st['party']]}
+
+        @app.post('/api/join/{token}')
+        async def join(token: str, body: Seat, request: Request, lang: str = 'it'):
+            lang = lang_ok(lang)
+            uid = signed_in(request, lang)
+            cid, st = invitation(token, lang)
+            if game.seat_of(st, uid) is None:
+                seat(cid, body.hero, uid, users.user(request.cookies.get(SESSION))[1], lang)
+            users.joins(cid, uid)
+            return {'id': cid}
 
     web = ROOT / 'web' / 'dist'
     if web.exists(): app.mount('/', StaticFiles(directory=web, html=True))

@@ -27,7 +27,9 @@ class Turn(Story):
     @property
     def diff(self): return self.data['difficulty'][self.st['difficulty']]
 
-    def controlled(self, cid): return self.st['control'] == 'all' or cid == self.st['hero']
+    def controlled(self, cid):
+        if self.st['control'] == 'party': return cid in self.st['seats']     # free seats are companions
+        return self.st['control'] == 'all' or cid == self.st['hero']
 
     def d20(self, mode=0):
         dice = [self.rng.randint(1, 20) for _ in range(2 if mode else 1)]
@@ -775,6 +777,18 @@ class Turn(Story):
         self.request(**p)
         if not self.controlled(p['actor']): self.resolve(self.st['pending']['id'])
 
+    def hand_over(self, cid):
+        """A player left while the game was waiting for them: the companion carries on."""
+        pending = self.st['pending']
+        if pending and pending['actor'] == cid:
+            if self.st['phase'] == 'reaction':
+                self.emit('reaction_answered', actor=cid, use=False)
+                self.run()
+            else: self.resolve(pending['id'])
+        if self.fight and not self.st['pending'] and self.st['actor'] == cid and not self.controlled(cid):
+            self.push({'s': 'ai', 'actor': cid, 'n': 0})
+            self.advance()
+
     # ---- player rolls and choices ---------------------------------------
     def resolve(self, roll_id):
         p = self.st['pending']
@@ -807,6 +821,33 @@ class Turn(Story):
                     self.emit('flag_set', flag='names_read')
         else: self.attack(cid, p['target'], d20, p.get('spell'), p.get('ranged', False))
         self.run()
+
+def seat_of(st, user):
+    return next((h for h, s in st.get('seats', {}).items() if s['user'] == user), None)
+
+def may(st, action, user, host):
+    """Online party: may this player give this command now?"""
+    if st['control'] != 'party': return True
+    mine = seat_of(st, user)
+    if st['phase'] in ('fight', 'roll', 'reaction'):
+        return mine is not None and mine == (st['pending'] or {}).get('actor', st['actor'])
+    if st['phase'] == 'who':
+        return action['actor'] == mine or (host and action['actor'] not in st['seats'])
+    return mine is not None or host                       # exploring: anyone at the table decides
+
+def seat(data, st, hero, user, name=None, rng=rules.SECRET):
+    """Gives a hero to a player, or (user None) back to the companions. Returns (new state, events)."""
+    st = dict(st, seats=dict(st.get('seats', {})))
+    if st['control'] != 'party' or st['over']: raise Rejected('this game takes no players')
+    if hero not in [c['id'] for c in st['party']]: raise Rejected('that character is taken')
+    if user is None:
+        if hero not in st['seats']: raise Rejected('nobody plays that character')
+        if len(st['seats']) == 1: raise Rejected('someone has to keep playing')
+    elif hero in st['seats'] or seat_of(st, user): raise Rejected('that character is taken')
+    t = Turn(data, st, rng)
+    t.emit('seat_changed', hero=hero, user=user, name=name)
+    if user is None: t.hand_over(hero)
+    return t.st, t.events
 
 def escape_needed(c):
     return any(x.get('escape') for x in c['conditions'])

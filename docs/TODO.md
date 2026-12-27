@@ -16,7 +16,9 @@
 - [ ] Keep conversations in the journal after a reload
 - [x] Accounts: local and OpenID Connect (R22)
 - [ ] Try single sign-on with a real provider
-- [ ] Online party: seats, turns, companions for absent players (R10)
+- [x] Online party: seats, turns, companions for absent players (R10)
+- [ ] Try the online party with real people
+- [ ] Guests customise their own character; hand over absent players automatically; revoke invitations
 - [ ] Full PWA: service worker (today there is only the manifest)
 - [ ] Try on real phones and tablets
 - [ ] Target length of an evening session

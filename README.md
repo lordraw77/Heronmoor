@@ -5,7 +5,7 @@ Self-hosted. The engine decides everything; a language model is optional and onl
 
 Included adventure: **The Drowned Bell** (Italian and English, 4 difficulty levels).
 
-> Status: prototype. One shared password or personal accounts; no shared games yet. See [docs/TODO.md](docs/TODO.md).
+> Status: prototype. One shared password or personal accounts, with online games for up to four players. See [docs/TODO.md](docs/TODO.md).
 
 ## Self-hosting with Docker
 
@@ -20,6 +20,11 @@ The first account created receives the games played before. Single sign-on with 
 (Keycloak, Authentik and so on) is enabled by `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` and
 `HERONMOOR_PUBLIC_URL`; the redirect URI to register is `<public url>/api/auth/oidc/callback`.
 Everybody the provider authenticates gets in, so restrict who can use the client on the provider side.
+
+**Playing together.** With accounts, choose "Online with others", then open the table (👥) and create the invitation
+link. Each guest signs in and picks a free character; free characters are played by the game. Only whoever controls
+the acting character can command it; anybody at the table can decide where to go. The host can hand the character of
+an absent player to the companion.
 
 **Network access.** Over HTTP the password travels in clear text: going beyond your home network requires HTTPS.
 Keep `HERONMOOR_BIND=127.0.0.1` and put a reverse proxy in front, for example with Caddy:

@@ -10,6 +10,8 @@ create table if not exists users(id integer primary key, name text not null uniq
   password text, issuer text, subject text, unique(issuer, subject));
 create table if not exists sessions(token text primary key, user_id integer not null, expires real not null);
 create table if not exists owners(campaign_id text primary key, user_id integer not null);
+create table if not exists members(campaign_id text, user_id integer, primary key(campaign_id, user_id));
+create table if not exists invites(campaign_id text primary key, token text not null unique);
 """
 
 class Refused(Exception):
@@ -117,9 +119,26 @@ class Accounts:
     def owns(self, cid, uid):
         return bool(self.db.execute('select 1 from owners where campaign_id=? and user_id=?', (cid, uid)).fetchone())
 
+    def joins(self, cid, uid):
+        with self.db: self.db.execute('insert or ignore into members values(?,?)', (cid, uid))
+
+    def plays(self, cid, uid):
+        """Host or guest of the game."""
+        return self.owns(cid, uid) or bool(
+            self.db.execute('select 1 from members where campaign_id=? and user_id=?', (cid, uid)).fetchone())
+
+    def invite(self, cid):
+        with self.db: self.db.execute('insert or ignore into invites values(?,?)', (cid, secrets.token_urlsafe(16)))
+        return self.db.execute('select token from invites where campaign_id=?', (cid,)).fetchone()[0]
+
+    def invited(self, token):
+        row = self.db.execute('select campaign_id from invites where token=?', (token,)).fetchone()
+        return row and row[0]
+
     def latest(self, uid):
-        row = self.db.execute('select c.id from campaigns c join owners o on o.campaign_id=c.id '
-                              'where o.user_id=? order by c.rowid desc limit 1', (uid,)).fetchone()
+        row = self.db.execute('select id from campaigns where id in (select campaign_id from owners where user_id=? '
+                              'union select campaign_id from members where user_id=?) order by rowid desc limit 1',
+                              (uid, uid)).fetchone()
         return row and row[0]
 
     # ---- single sign-on: authorization code flow with PKCE -------------------

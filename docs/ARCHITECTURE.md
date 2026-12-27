@@ -19,12 +19,18 @@
     GET  /api/games/{id}
     POST /api/games/{id}/command       {seq, command}
     POST /api/games/{id}/say           {text, npc}   only with a model; never changes the game
+    GET  /api/games/{id}/updates       ?after=seq    online party
+    POST /api/games/{id}/invite        host only
+    POST /api/games/{id}/release       {hero}
+    GET  /api/join/{token}
+    POST /api/join/{token}             {hero}
     GET  /healthz                      no password
 
 ## Departures from the initial design
 SQLite instead of PostgreSQL and Redis, no WebSocket, a shared password unless accounts are turned on:
-enough for a small instance. The online party (R10) still needs seats in a game and real-time updates.
+enough for a small instance. Clients of an online party ask for updates every 2 seconds.
 
 ## Accounts
 `accounts.py`: passwords hashed with scrypt, sessions in SQLite behind an HttpOnly cookie, one owner per game.
+Seats in an online party are events (`seat_changed`); `game.may` says who can command what.
 Single sign-on is the OpenID Connect code flow with PKCE, state and nonce; users are matched by issuer and subject.

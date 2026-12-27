@@ -9,11 +9,11 @@
     it: { new: 'Nuova partita', resume: 'Riprendi', diff: 'Difficoltà', who: 'Chi comandi?', all: 'Tutto il gruppo', one: 'Solo il mio personaggio', start: 'Comincia',
           roll: 'Tira il d20', journal: 'Diario', clues: 'Indizi', day: 'Giorno', act: 'Atto', act_left: 'azioni', act_one: 'azione', trust: 'fiducia', move: 'movimento',
           confirm: 'Tocca ancora per confermare', friends: 'Attenzione: colpisce anche gli alleati', menu: 'Menu', ok: 'Successo', ko: 'Fallimento', miss: 'mancato', tap: 'Tocca una casella per muoverti o un bersaglio', you: 'Tocca a', slots: 'slot', next: 'Continua', skip: 'Salta',
-          name: 'Nome', customise: 'Tocca un personaggio per personalizzarlo', hp: 'PF', ac: 'CA', melee: 'Danni', ranged: 'A distanza', gm: 'Game Master', to: 'Parli con', say: 'Scrivi cosa fai, chiedi o dici…', send: 'Invia', you_say: 'Tu', doit: 'Fallo', thinking: 'Sto pensando…', logout: 'Esci', icons: 'Icone', rules: 'Regole', free: 'Software libero', source: 'codice sorgente' },
+          name: 'Nome', customise: 'Tocca un personaggio per personalizzarlo', hp: 'PF', ac: 'CA', melee: 'Danni', ranged: 'A distanza', gm: 'Game Master', to: 'Parli con', say: 'Scrivi cosa fai, chiedi o dici…', send: 'Invia', you_say: 'Tu', doit: 'Fallo', thinking: 'Sto pensando…', logout: 'Esci', online: 'Online con altri', yours: 'Il tuo personaggio', table: 'Tavolo', invite: 'Crea il link di invito', copy: 'Manda questo link a chi vuoi invitare:', free: 'Compagno', release: 'Passa al compagno', leave_seat: 'Lascia il posto', join: 'Scegli il tuo personaggio', back: 'Torna alla partita', waiting: 'Tocca a', software: 'Software libero', icons: 'Icone', rules: 'Regole', source: 'codice sorgente' },
     en: { new: 'New game', resume: 'Resume', diff: 'Difficulty', who: 'Who do you command?', all: 'The whole party', one: 'Only my character', start: 'Start',
           roll: 'Roll the d20', journal: 'Journal', clues: 'Clues', day: 'Day', act: 'Act', act_left: 'actions', act_one: 'action', trust: 'trust', move: 'movement',
           confirm: 'Tap again to confirm', friends: 'Careful: allies are hit too', menu: 'Menu', ok: 'Success', ko: 'Failure', miss: 'miss', tap: 'Tap a square to move or a target', you: 'Turn:', slots: 'slots', next: 'Continue', skip: 'Skip',
-          name: 'Name', customise: 'Tap a character to customise it', hp: 'HP', ac: 'AC', melee: 'Damage', ranged: 'Ranged', gm: 'Game Master', to: 'Talking to', say: 'Write what you do, ask or say…', send: 'Send', you_say: 'You', doit: 'Do it', thinking: 'Thinking…', logout: 'Sign out', icons: 'Icons', rules: 'Rules', free: 'Free software', source: 'source code' },
+          name: 'Name', customise: 'Tap a character to customise it', hp: 'HP', ac: 'AC', melee: 'Damage', ranged: 'Ranged', gm: 'Game Master', to: 'Talking to', say: 'Write what you do, ask or say…', send: 'Send', you_say: 'You', doit: 'Do it', thinking: 'Thinking…', logout: 'Sign out', online: 'Online with others', yours: 'Your character', table: 'Table', invite: 'Create the invitation link', copy: 'Send this link to whoever you want to invite:', free: 'Companion', release: 'Hand to the companion', leave_seat: 'Leave the seat', join: 'Choose your character', back: 'Back to the game', waiting: 'Waiting for', software: 'Free software', icons: 'Icons', rules: 'Rules', source: 'source code' },
   }
   const COLORS = { fire_bolt: '#ff8a2a', sacred_flame: '#ffe27a', guiding_bolt: '#fff1b0', magic_missile: '#c38bff', burning_hands: '#ff6a1f',
                    sleep: '#7fb2ff', cure_wounds: '#7ee08a', healing_word: '#7ee08a', bless: '#ffd766', shield: '#7fd4ff', web: '#e8e8e8', toll: '#b9a35a', death_glare: '#d14bd1' }
@@ -22,6 +22,9 @@
   let T = $derived(TXT[lang])
   const loginFailed = new URLSearchParams(location.search).get('login') === 'failed'
   let me = $state(null)
+  const params = new URLSearchParams(location.search)
+  if (params.get('join')) localStorage.setItem('join', params.get('join'))    // survives signing in, also via SSO
+  let joining = $state(null), inviteLink = $state('')
   let meta = $state(null), view = $state(null), board = $state(null)
   let log = $state([]), story = $state([]), busy = $state(false), error = $state('')
   let selected = $state(null), preview = $state([]), pendingTarget = $state(null)
@@ -44,12 +47,36 @@
     view = null; board = null
     me = await api('me')
     meta = me.accounts && !me.user ? null : await api('meta')
+    const token = me.user && localStorage.getItem('join')
+    if (token) {
+      try { joining = { token, ...await api(`join/${token}`) } }
+      catch (e) { error = e.message; localStorage.removeItem('join') }
+      if (joining?.seated) await enter()
+    }
+  }
+  async function enter() {
+    const id = joining.id
+    joining = null; localStorage.removeItem('join'); history.replaceState(null, '', '/')
+    await open(id)
+  }
+  async function sit(hero) {
+    error = ''
+    try { await api(`join/${joining.token}`, { hero }); await enter() }
+    catch (e) { error = e.message; joining = { token: joining.token, ...await api(`join/${joining.token}`) } }
+  }
+  async function invite() {
+    try { inviteLink = `${location.origin}/?join=${(await api(`games/${view.id}/invite`, {})).token}` }
+    catch (e) { error = e.message }
+  }
+  async function release(hero) {
+    try { await api(`games/${view.id}/release`, { hero }) }
+    catch (e) { error = e.message }
   }
   async function signIn(action, body) { await api(`auth/${action}`, body); history.replaceState(null, '', '/'); await home() }
   async function signOut() { await api('auth/logout', {}); localStorage.removeItem('game'); await home() }
   async function open(id) {
     const r = await api(`games/${id}`)
-    view = r.view; board = r.view.fight; log = r.log; story = r.log.slice(-4); proposal = null; listener = ''
+    view = r.view; board = r.view.fight; log = r.log; story = r.log.slice(-4); proposal = null; listener = ''; inviteLink = ''
     localStorage.setItem('game', id)
   }
   const picked = (cid, step) => build[cid]?.[step.id] || step.options[0].id
@@ -68,12 +95,30 @@
     const chosen = control === 'one' ? (build[hero] ? { [hero]: build[hero] } : {}) : build
     error = ''
     let r
-    try { r = await api('games', { difficulty: diff, control, hero: control === 'one' ? hero : null, build: chosen }) }
+    try { r = await api('games', { difficulty: diff, control, hero: control === 'all' ? null : hero, build: chosen }) }
     catch (e) { error = e.message; return }
     await open(r.id); story = [meta.premise]; log = [meta.premise]
   }
   function setLang(l) { lang = l; localStorage.setItem('lang', l); view ? open(view.id) : home() }
-  home().then(() => { const id = localStorage.getItem('game'); if (id && id === meta?.latest) open(id).catch(() => {}) })
+  home().then(() => { const id = localStorage.getItem('game'); if (!view && !joining && id && id === meta?.latest) open(id).catch(() => {}) })
+
+  // ---- online party: ask for what the others did -----------------------------
+  let polling = false
+  async function poll() {
+    if (!view?.table || busy || polling) return
+    polling = true
+    const id = view.id, seq = view.seq
+    try {
+      const r = await api(`games/${id}/updates?after=${seq}`)
+      if (r.view && view?.id === id && view.seq === seq && !busy) {
+        busy = true
+        try { story = []; await play(r.events, null); view = r.view; board = r.view.fight }
+        finally { busy = false }
+      }
+    } catch { /* the next round tries again */ }
+    polling = false
+  }
+  $effect(() => { const timer = setInterval(poll, 2000); return () => clearInterval(timer) })
 
   // ---- commands -----------------------------------------------------------
   let acts = $derived(view && !busy ? view.actions : [])
@@ -237,6 +282,15 @@
       <Login {me} {lang} failed={loginFailed} {setLang} submit={signIn} />
     {:else if meta}
       {#if me?.user}<div class="row"><small>{me.user}</small><button onclick={signOut}>{T.logout}</button></div>{/if}
+      {#if joining}
+        <h2>{T.join}</h2>
+        <div class="heroes">
+          {#each joining.party as h}
+            <button class="hero {h.id}" disabled={!!h.player} onclick={() => sit(h.id)}><Icon name={h.id} size={44} /><span>{h.name}</span><small>{h.player || ''}</small></button>
+          {/each}
+        </div>
+        {#if error}<p class="error">{error}</p>{/if}
+      {/if}
       <img class="logo" src="/logo.svg" alt="Heronmoor">
       <h1>{meta.title}</h1>
       <p class="premise">{meta.premise}</p>
@@ -245,7 +299,8 @@
       <h2>{T.diff}</h2>
       <div class="row">{#each meta.difficulties as d}<button class:on={diff === d.id} onclick={() => diff = d.id}>{d.name}</button>{/each}</div>
       <h2>{T.who}</h2>
-      <div class="row"><button class:on={control === 'all'} onclick={() => control = 'all'}>{T.all}</button><button class:on={control === 'one'} onclick={() => control = 'one'}>{T.one}</button></div>
+      <div class="row"><button class:on={control === 'all'} onclick={() => control = 'all'}>{T.all}</button><button class:on={control === 'one'} onclick={() => control = 'one'}>{T.one}</button>{#if me?.accounts}<button class:on={control === 'party'} onclick={() => control = 'party'}>{T.online}</button>{/if}</div>
+      {#if control === 'party'}<small>{T.yours}</small>{/if}
       <div class="heroes">
         {#each meta.party as h}
           <button class="hero {h.id}" class:on={hero === h.id} onclick={() => hero = h.id}><Icon name={h.id} size={44} /><span>{build[h.id]?.name?.trim() || h.name}</span></button>
@@ -268,7 +323,7 @@
       {/if}
       {#if error}<p class="error">{error}</p>{/if}
       <button class="big primary" onclick={start}>{T.start}</button>
-      <small>{T.icons}: game-icons.net (CC BY 3.0). {T.rules}: SRD 5.2.1 (CC BY 4.0). {T.free} AGPL-3.0{#if meta.source}, <a href={meta.source} target="_blank" rel="noreferrer">{T.source}</a>{/if}.</small>
+      <small>{T.icons}: game-icons.net (CC BY 3.0). {T.rules}: SRD 5.2.1 (CC BY 4.0). {T.software} AGPL-3.0{#if meta.source}, <a href={meta.source} target="_blank" rel="noreferrer">{T.source}</a>{/if}.</small>
     {/if}
   </main>
 {:else}
@@ -280,6 +335,7 @@
       <span title={T.trust}>♥ {view.status.trust}</span>
       <span title="potion"><Icon name="potion" size={15} /> {view.status.potions}</span>
       <button class:on={fast} onclick={() => fast = !fast} aria-label={T.skip}>»</button>
+      {#if view.table}<button onclick={() => sheet = !sheet} title={T.table}>👥 {Object.keys(view.table.seats).length}</button>{/if}
       <button onclick={() => sheet = !sheet}><Icon name="scroll" size={16} /></button>
     </header>
 
@@ -288,7 +344,7 @@
         <div class="pc {c.id}" class:actor={view.actor === c.id && mode === 'fight'} class:dead={c.dead}>
           <Icon name={c.id} size={22} />
           <div>
-            <b>{c.name}</b>
+            <b>{c.name}</b>{#if view.table?.seats[c.id]} <small>{view.table.seats[c.id]}</small>{/if}
             <div class="hp"><i style="width:{100 * c.cur / Math.max(1, c.max)}%" class:low={c.cur <= c.max / 2}></i></div>
             <small>{c.cur}/{c.max}{#if c.slots} · {'●'.repeat(c.slots_left)}{'○'.repeat(Math.max(0, c.slots - c.slots_left))}{/if}</small>
             {#if c.conditions.length}<small class="cond">{c.conditions.join(', ')}</small>{/if}
@@ -326,7 +382,8 @@
       {#if story.length}<div class="story">{#each story as s}<p>{s}</p>{/each}</div>{/if}
       {#if !busy && view.phase !== 'over'}
         <p class="prompt">{view.prompt}{#if view.phase === 'fight' && board} <small>· {T.move} {board.move}</small>{/if}</p>
-        {#if view.phase === 'roll'}
+        {#if view.table?.waiting && view.table.me !== (view.actor || view.pending?.actor)}<p class="hint">{T.waiting} {view.table.waiting}…</p>{/if}
+        {#if view.phase === 'roll' && acts.length}
           <button class="big primary roll" onclick={() => send(acts[0].cmd)}><Icon name="dice" size={26} /> {T.roll}{#if view.pending.mode} ({view.pending.mode > 0 ? '▲' : '▼'}){/if}</button>
         {:else if view.phase === 'fight'}
           {#if preview.length}<p class="hint">{T.confirm}{#if friendly} — {T.friends}{/if}</p>{/if}
@@ -358,6 +415,22 @@
 
     <aside class:shown={sheet}>
       <button class="close" onclick={() => sheet = false}>×</button>
+      {#if view.table}
+        <h3>{T.table}</h3>
+        <ul class="seats">
+          {#each view.party as c (c.id)}
+            <li><b>{c.name}</b> · {view.table.seats[c.id] || T.free}
+              {#if view.table.seats[c.id] && (view.table.host || view.table.me === c.id)}
+                <button onclick={() => release(c.id)}>{view.table.me === c.id ? T.leave_seat : T.release}</button>
+              {/if}
+            </li>
+          {/each}
+        </ul>
+        {#if view.table.host}
+          <button onclick={invite}>{T.invite}</button>
+          {#if inviteLink}<p><small>{T.copy}</small></p><input class="invite" readonly value={inviteLink} onfocus={e => e.target.select()}>{/if}
+        {/if}
+      {/if}
       <h3>{T.clues}</h3>
       <ul>{#each view.clues as c}<li>{c}</li>{/each}</ul>
       <h3>{T.journal}</h3>

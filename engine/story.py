@@ -114,6 +114,8 @@ class Story:
         party = self.standing() or [x for x in self.st['party'] if not x['dead']]
         if who is None:
             hero = [x for x in party if x['id'] == self.st['hero']]
+            if self.st['control'] == 'party':           # the best among the characters with a player
+                hero, party = [], [x for x in party if x['id'] in self.st['seats']] or party
             who = (hero or sorted(party, key=lambda x: -x['skills'].get(skill, 0)))[0]['id']
         self.request(kind=kind, actor=who, skill=skill, dc=dc, mode=mode, **extra)
         if not self.controlled(who): self.resolve(self.st['pending']['id'])
@@ -140,6 +142,8 @@ class Story:
         rule = c['challenge']
         party = self.standing() or [x for x in self.st['party'] if not x['dead']]
         hero = [x for x in party if x['id'] == self.st['hero']]
+        if self.st['control'] == 'party':               # players take turns
+            hero, party = [], [x for x in party if x['id'] in self.st['seats']] or party
         n = ch['ok'] + ch['ko']
         who = hero[0] if hero and n % 2 == 0 else party[n % len(party)]     # the hero rolls often
         mode = 1 if rule.get('advantage_flag') in self.st['flags'] else 0

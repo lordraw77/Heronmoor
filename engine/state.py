@@ -28,7 +28,7 @@ def initial(data, header):
             'items': {k: v[diff] for k, v in data['items']['starting'].items()},
             'party': [fresh_pc(c) for c in characters(data, header)],
             'level': 1, 'night': False, 'approach': None, 'challenge': None, 'used': [], 'stock': {},
-            'rumors': [], 'rumor_day': 0,
+            'rumors': [], 'rumor_day': 0, 'seats': {},
             'phase': 'explore', 'place': None, 'pending': None, 'fight': None, 'actor': None, 'over': None}
 
 def fresh_foe(data, kind, n, difficulty='normal'):
@@ -52,7 +52,11 @@ def apply(data, st, ev):
     t, p = ev['type'], ev['payload']
     st['seq'] = ev['seq']
     f = st['fight']
-    if t == 'action_taken':
+    if t == 'seat_changed':
+        seats = st.setdefault('seats', {})
+        if p['user'] is None: seats.pop(p['hero'], None)
+        else: seats[p['hero']] = {'user': p['user'], 'name': p['name']}
+    elif t == 'action_taken':
         st['actions'] -= p['cost']
         st['place'] = p.get('place', st['place'])
     elif t == 'encounter_started':

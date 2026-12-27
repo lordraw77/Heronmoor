@@ -60,9 +60,9 @@ NAMES = {
 
 EXTRA = {
  'it': dict(move='Muovi', dash='Scatto', disengage='Disimpegno', shot='Tira', opportunity='Attacco di opportunità',
-    stood='si rialza', area='area di effetto', ally='ferisce anche gli alleati', fight_on='Scontro', leg='caselle'),
+    stood='si rialza', plays='gioca', companion='ora è un compagno', area='area di effetto', ally='ferisce anche gli alleati', fight_on='Scontro', leg='caselle'),
  'en': dict(move='Move', dash='Dash', disengage='Disengage', shot='Shoot', opportunity='Opportunity attack',
-    stood='stands up', area='area of effect', ally='also hits allies', fight_on='Fight', leg='squares')}
+    stood='stands up', plays='plays', companion='is now a companion', area='area of effect', ally='also hits allies', fight_on='Fight', leg='squares')}
 
 # error messages are written in English in the code; player translations live here
 ERRORS = {'it': {
@@ -75,6 +75,14 @@ ERRORS = {'it': {
     'invalid character choices': 'scelte del personaggio non valide',
     'no model configured': 'nessun modello configurato',
     'sign in first': 'prima devi accedere',
+    'this game takes no players': 'questa partita non accetta giocatori',
+    'that character is taken': 'quel personaggio non è disponibile',
+    'nobody plays that character': 'nessuno sta giocando quel personaggio',
+    'someone has to keep playing': 'qualcuno deve continuare a giocare',
+    'invitation not valid': 'invito non valido',
+    'not your turn': 'non è il tuo turno',
+    'online games need accounts': 'per giocare in più persone servono gli account',
+    'only the host can do this': 'può farlo solo chi ha creato la partita',
     'wrong name or password': 'nome o password errati',
     'too many attempts: try again later': 'troppi tentativi: riprova più tardi',
     'name: 3 to 30 letters, digits, dots, dashes or underscores': 'nome: da 3 a 30 lettere, cifre, punti, trattini o sottolineature',
@@ -118,6 +126,9 @@ class Presenter:
             for k, _ in p['foes']: count[k] = count.get(k, 0) + 1
             return self.say(f"{self.t('enc.' + p['encounter'])}: " + ', '.join(f"{n} {self.data['bestiary'][k][self.lang]}" for k, n in count.items()))
         if t == 'alarm_raised': return u['alarm']
+        if t == 'seat_changed':
+            if p['user'] is None: return f"{self.name(p['hero'])}: {u['companion']}"
+            return f"{p['name']} {u['plays']} {self.name(p['hero'])}"
         if t == 'order_set': return f"{u['order']}: " + ', '.join(self.name(i) for _, i in p['order'])
         if t == 'roll_resolved':
             res = f" → {u['ok' if p['ok'] else 'ko']} ({p['total']})" if 'ok' in p else ''

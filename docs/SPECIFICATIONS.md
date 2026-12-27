@@ -20,7 +20,7 @@ Status as of 25 December 2026. Replaces the "Development specifications" sheet (
 | R07 | Difficulty | Changes encounters, tactics, aids and supplies | Done |
 | R08 | Exploration | Days, actions, places, clues, trust, quests, puzzles, endings | Done |
 | R09 | NPCs | Attitude, goal, secret; reveal only what is allowed | Free dialogue with a model; dialogue has no game effects |
-| R10 | Online party | Ordered turns; an absent player becomes a companion | To do |
+| R10 | Online party | Ordered turns; an absent player becomes a companion | Done: invitation link, turns, the host hands absent players to the companion |
 | R11 | Final actions | Reloading brings nothing back | Done |
 | R12 | Languages | No missing text in IT and EN | Done |
 | R13 | Phone, tablet, PC | Same features from 360 px up | Done, to be tried on real devices |

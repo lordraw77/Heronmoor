@@ -1,5 +1,5 @@
 """Accounts, private games and single sign-on against a fake provider."""
-import base64, json, pathlib, sys, tempfile, time, unittest, urllib.parse
+import base64, json, pathlib, random, sys, tempfile, time, unittest, urllib.parse
 from unittest import mock
 ROOT = pathlib.Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT))
@@ -81,6 +81,77 @@ class Local(Base):
         codes = [b.post('/api/auth/login', json={'name': 'ann', 'password': 'wrong'}).status_code for _ in range(6)]
         self.assertEqual(codes, [401] * 5 + [429])
         self.assertEqual(b.post('/api/auth/login', json={'name': 'ann', 'password': PASSWORD}).status_code, 429)
+
+class Party(Base):
+    """Two players at the same table."""
+    def setUp(self):
+        super().setUp()
+        self.ann, _ = self.signup('ann')
+        self.bob, _ = self.signup('bob')
+        self.cid = self.ann.post('/api/games', json={'difficulty': 'easy', 'control': 'party', 'hero': 'brenna'}).json()['id']
+        self.token = self.ann.post(f'/api/games/{self.cid}/invite').json()['token']
+
+    def view(self, b): return b.get(f'/api/games/{self.cid}').json()['view']
+
+    def join(self, b, hero): return b.post(f'/api/join/{self.token}', json={'hero': hero})
+
+    def command(self, b, seq, cmd): return b.post(f'/api/games/{self.cid}/command', json={'seq': seq, 'command': cmd})
+
+    def test_joining(self):
+        self.assertEqual(self.bob.get(f'/api/games/{self.cid}').status_code, 404)
+        self.assertEqual(self.join(self.bob, 'brenna').status_code, 409)          # taken
+        self.assertEqual(self.join(self.bob, 'nyx').status_code, 200)
+        self.assertEqual(self.view(self.bob)['table'], {'me': 'nyx', 'host': False, 'seats': {'brenna': 'ann', 'nyx': 'bob'}, 'waiting': None})
+        self.assertEqual(self.bob.get('/api/meta').json()['latest'], self.cid)
+        self.assertEqual(self.bob.post(f'/api/games/{self.cid}/invite').status_code, 403)
+        self.assertEqual(self.bob.post(f'/api/games/{self.cid}/release', json={'hero': 'brenna'}).status_code, 403)
+        self.assertEqual(self.bob.get('/api/join/nope').status_code, 404)
+
+    def play(self, rng, stop):
+        """Both players act whenever it is their turn, until stop(views)."""
+        for _ in range(3000):
+            views = {b: self.view(b) for b in (self.ann, self.bob)}
+            if stop(views): return views
+            turn = [(b, v) for b, v in views.items() if v['actions']]
+            self.assertTrue(turn, 'nobody can move')
+            b, v = rng.choice(turn)
+            todo = [a['cmd'] for a in v['actions']]
+            better = [c for c in todo if c['type'] not in ('move', 'end_turn', 'dash', 'disengage', 'leave')]
+            r = self.command(b, v['seq'], rng.choice(todo if not better or rng.random() < .25 else better))
+            self.assertEqual(r.status_code, 200, r.text)
+        self.fail('the game does not end')
+
+    def test_only_the_actor_commands_and_the_game_ends(self):
+        self.join(self.bob, 'nyx')
+        rng = random.Random(3)
+        views = self.play(rng, lambda v: v[self.ann]['pending'] is not None)
+        v = views[self.ann]
+        mine, other = (self.ann, self.bob) if v['pending']['actor'] == 'brenna' else (self.bob, self.ann)
+        self.assertEqual(views[other]['actions'], [])
+        roll = views[mine]['actions'][0]['cmd']
+        self.assertEqual(self.command(other, v['seq'], roll).status_code, 403)
+        news = other.get(f"/api/games/{self.cid}/updates?after=1").json()
+        self.assertNotIn('user', json.dumps([e['payload'] for e in news['events'] if e['type'] == 'seat_changed']))
+        self.assertEqual(other.get(f"/api/games/{self.cid}/updates?after={v['seq']}").json(), {'seq': v['seq']})
+        self.play(rng, lambda v: v[self.ann]['phase'] == 'over')
+
+    def test_an_absent_player_becomes_a_companion(self):
+        self.join(self.bob, 'nyx')
+        for seed in range(6):                               # leave at different moments, fights included
+            rng = random.Random(seed)
+            views = self.play(rng, lambda v: (v[self.bob]['pending'] or {}).get('actor') == 'nyx'
+                              or v[self.bob]['actor'] == 'nyx' or v[self.bob]['phase'] == 'over')
+            if views[self.bob]['phase'] == 'over': break
+            r = self.ann.post(f'/api/games/{self.cid}/release', json={'hero': 'nyx'})
+            self.assertEqual(r.status_code, 200, r.text)
+            after = self.view(self.ann)
+            self.assertNotEqual((after['pending'] or {}).get('actor'), 'nyx')
+            self.assertNotEqual(after['actor'], 'nyx')
+            self.assertTrue(after['actions'] or after['phase'] == 'over')
+            self.assertEqual(self.join(self.bob, 'nyx').status_code, 200)
+
+    def test_the_last_player_stays(self):
+        self.assertEqual(self.ann.post(f'/api/games/{self.cid}/release', json={'hero': 'brenna'}).status_code, 409)
 
 class Invite(Base):
     code = 'open sesame'

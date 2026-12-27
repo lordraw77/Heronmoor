@@ -44,12 +44,12 @@ class Store:
     def create(self, difficulty, control='all', hero=None, rng=rules.SECRET, build=None):
         a = self.data['adventure']
         ids = [c['id'] for c in self.data['party']['characters']]
-        if control not in ('all', 'one') or (control == 'one' and hero not in ids):
+        if control not in ('all', 'one', 'party') or (control != 'all' and hero not in ids):
             raise ValueError('invalid control or character')
         cid = uuid.uuid4().hex
         header = {'adventure': a['id'], 'version': a['version'], 'difficulty': difficulty,
-                  'control': control, 'hero': hero if control == 'one' else None}
-        header['build'] = checked_build(self.data['party'], build, header['hero'])
+                  'control': control, 'hero': None if control == 'all' else hero}
+        header['build'] = checked_build(self.data['party'], build, header['hero'] if control == 'one' else None)
         script = self.data['script']
         stock = {k: rng.choice(v) for k, v in script['stocking'].items()}     # fixed at creation
         rumors = rng.sample(script['rumors']['pool'], len(script['rumors']['pool']))
@@ -104,6 +104,13 @@ class Store:
         """Applies a command. Save first, then return: what you see is already written."""
         st = self.load(cid)
         new, events = game.handle(self.data, st, command, *([rng] if rng else []))
+        return self._save(cid, st, new, events)
+
+    def seat(self, cid, hero, user, name=None):
+        st = self.load(cid)
+        return self._save(cid, st, *game.seat(self.data, st, hero, user, name))
+
+    def _save(self, cid, st, new, events):
         try:
             with self.db:
                 self._append(cid, events)
