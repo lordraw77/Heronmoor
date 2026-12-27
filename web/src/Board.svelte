@@ -1,6 +1,6 @@
 <script>
   import icons from './icons.js'
-  let { board, fx, reach, targets, preview, actor, ontile } = $props()
+  let { board, party, fx, reach, targets, preview, actor, ontile } = $props()
   const S = 100
   const THEMES = {
     wood: { a: '#5a4330', b: '#523d2c', wall: '#2a1f17', edge: '#7a5c3f', props: ['table', 'barrel'] },
@@ -23,7 +23,9 @@
   const COLORS = { brenna: '#c0563b', tamsin: '#5b8c4a', aldric: '#d0a63c', nyx: '#5570c4' }
   const HEALTH = { full: 1, hurt: .66, bloodied: .33, down: 0 }
   const HCOL = { full: '#7ec26a', hurt: '#d9c25b', bloodied: '#e0654d', down: '#666' }
-  const C = 2 * Math.PI * 44
+  // numbers only for the party: the server never sends enemy hit points
+  const hp = u => u.side === 'pc' && party.find(c => c.id === u.id)
+  const fill = (u, c) => c ? Math.max(0, Math.min(1, c.cur / Math.max(1, c.max))) : HEALTH[u.health]
   const at = id => board.units.find(u => u.id === id)
 </script>
 
@@ -59,20 +61,24 @@
 
   {#each [...board.units].sort((a, b) => (a.health !== 'down') - (b.health !== 'down')) as u (u.id)}
     {#if !u.out && u.pos}
+      {@const c = hp(u)}
       <g class="token" class:down={u.health === 'down'} class:actor={u.id === actor}
          style="transform:translate({u.pos[0] * S}px,{u.pos[1] * S}px)">
         <g class="body" class:shake={fx.shake === u.id} class:lunge={fx.lunge?.id === u.id}
            style="--dx:{fx.lunge?.dx || 0}px;--dy:{fx.lunge?.dy || 0}px">
           <ellipse cx="50" cy="86" rx="34" ry="9" fill="#000" opacity=".4" />
           <circle cx="50" cy="48" r="44" fill={u.side === 'pc' ? COLORS[u.kind] : '#4a1f22'} stroke="#0d0b0a" stroke-width="4" />
-          <circle cx="50" cy="48" r="44" fill="none" stroke={HCOL[u.health]} stroke-width="7"
-                  stroke-dasharray="{C * HEALTH[u.health]} {C}" transform="rotate(-90 50 48)" />
           <svg x="18" y="16" width="64" height="64" viewBox="0 0 512 512" style="color:#f7ecd8">{@html icons[u.kind]}</svg>
           {#if u.side === 'foe' && u.id.match(/_(\d+)$/)}
             <g><circle cx="84" cy="14" r="15" fill="#120e0c" /><text x="84" y="21" class="num">{u.id.split('_').pop()}</text></g>
           {/if}
+          <g class="life">
+            <rect x="6" y="76" width="88" height="22" rx="6" fill="#120e0c" stroke="#000" stroke-width="2" />
+            <rect x="9" y="79" width={82 * fill(u, c)} height="16" rx="4" fill={HCOL[u.health]} />
+            {#if c}<text x="50" y="93" class="hpnum">{c.cur}/{c.max}</text>{/if}
+          </g>
           {#each u.conditions.slice(0, 3) as cond, i}
-            <g><circle cx={14 + i * 22} cy="90" r="10" fill="#b36bd4" stroke="#000" /><text x={14 + i * 22} y="95" class="cond">{cond[0].toUpperCase()}</text><title>{cond}</title></g>
+            <g><circle cx={14 + i * 22} cy="12" r="10" fill="#b36bd4" stroke="#000" /><text x={14 + i * 22} y="17" class="cond">{cond[0].toUpperCase()}</text><title>{cond}</title></g>
           {/each}
         </g>
       </g>

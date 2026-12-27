@@ -6,11 +6,11 @@
 
   const TXT = {
     it: { new: 'Nuova partita', resume: 'Riprendi', diff: 'Difficoltà', who: 'Chi comandi?', all: 'Tutto il gruppo', one: 'Solo il mio personaggio', start: 'Comincia',
-          roll: 'Tira il d20', journal: 'Diario', clues: 'Indizi', day: 'Giorno', act: 'Atto', act_left: 'azioni', trust: 'fiducia', move: 'movimento',
+          roll: 'Tira il d20', journal: 'Diario', clues: 'Indizi', day: 'Giorno', act: 'Atto', act_left: 'azioni', act_one: 'azione', trust: 'fiducia', move: 'movimento',
           confirm: 'Tocca ancora per confermare', friends: 'Attenzione: colpisce anche gli alleati', menu: 'Menu', ok: 'Successo', ko: 'Fallimento', miss: 'mancato', tap: 'Tocca una casella per muoverti o un bersaglio', you: 'Tocca a', slots: 'slot', next: 'Continua', skip: 'Salta',
           icons: 'Icone', rules: 'Regole', free: 'Software libero', source: 'codice sorgente' },
     en: { new: 'New game', resume: 'Resume', diff: 'Difficulty', who: 'Who do you command?', all: 'The whole party', one: 'Only my character', start: 'Start',
-          roll: 'Roll the d20', journal: 'Journal', clues: 'Clues', day: 'Day', act: 'Act', act_left: 'actions', trust: 'trust', move: 'movement',
+          roll: 'Roll the d20', journal: 'Journal', clues: 'Clues', day: 'Day', act: 'Act', act_left: 'actions', act_one: 'action', trust: 'trust', move: 'movement',
           confirm: 'Tap again to confirm', friends: 'Careful: allies are hit too', menu: 'Menu', ok: 'Success', ko: 'Failure', miss: 'miss', tap: 'Tap a square to move or a target', you: 'Turn:', slots: 'slots', next: 'Continue', skip: 'Skip',
           icons: 'Icons', rules: 'Rules', free: 'Free software', source: 'source code' },
   }
@@ -208,7 +208,7 @@
   <div class="game">
     <header>
       <button onclick={home}>☰</button>
-      <span>{T.act} {view.status.act} · {T.day} {view.status.day} · {view.status.actions} {T.act_left}</span>
+      <span>{T.act} {view.status.act} · {T.day} {view.status.day} · {view.status.actions} {view.status.actions === 1 ? T.act_one : T.act_left}</span>
       <span class="grow"></span>
       <span title={T.trust}>♥ {view.status.trust}</span>
       <span title="potion"><Icon name="potion" size={15} /> {view.status.potions}</span>
@@ -232,7 +232,7 @@
 
     <main class="stage">
       {#if mode === 'fight'}
-        <Board {board} {fx} reach={moves} {targets} {preview} actor={view.actor} ontile={tile} />
+        <Board {board} party={view.party} {fx} reach={moves} {targets} {preview} actor={view.actor} ontile={tile} />
       {:else if mode === 'map'}
         <Village places={view.places} open={visits} night={view.phase === 'night'} onvisit={id => send({ type: 'visit', place: id })} />
       {:else if mode === 'scene'}

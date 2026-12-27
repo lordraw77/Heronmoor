@@ -3,7 +3,7 @@ from . import llm, state as S
 
 UI = {
  'it': dict(day='Giorno', actions='azioni', where='Dove andate?', press='premi Invio per tirare il d20', hit='colpito', miss='mancato',
-    dmg='danni', night='Cala la notte.', attack='Attacca', heal='Cura', potion='Usa una pozione su', turn='Turno di',
+    dmg='danni', night='Cala la notte.', attack='Attacca', heal='Cura', potion='Pozione', turn='Turno di',
     down='è a terra: tiro salvezza contro la morte', won='Scontro vinto.', lost='Lo scontro è perso.', clue='Indizio',
     act1='ATTO 1 COMPLETATO', late='Due giorni sono passati e il mistero resta aperto.', party_lost='Il gruppo è caduto.',
     quit='Salva ed esci', ok='Successo', ko='Fallimento', save='tiro salvezza contro la morte', stale="La partita è di un'altra versione: usa --new.", seen='già visitato', who='Chi prova?', trust='fiducia', need='serve', advice='Consiglio: curate chi ha pochi punti ferita.',
@@ -23,7 +23,7 @@ UI = {
     r_challenge='tira la prova ({sk})', r_names='leggi i nomi con voce ferma', act='Atto', rest_short='Riposo breve: niente incantesimi.',
     surge_note='ha ancora un\'azione.', breather='Riprendete fiato (riposo breve).', won_c='Prova di gruppo superata.', lost_c='Prova di gruppo fallita.', ending='FINE', drain_str='Forza', adv='vantaggio', dis='svantaggio'),
  'en': dict(day='Day', actions='actions', where='Where do you go?', press='press Enter to roll the d20', hit='hit', miss='miss',
-    dmg='damage', night='Night falls.', attack='Attack', heal='Heal', potion='Use a potion on', turn='Turn of',
+    dmg='damage', night='Night falls.', attack='Attack', heal='Heal', potion='Potion', turn='Turn of',
     down='is down: death saving throw', won='Fight won.', lost='The fight is lost.', clue='Clue',
     act1='ACT 1 COMPLETE', late='Two days have passed and the mystery remains.', party_lost='The party has fallen.',
     quit='Save and quit', ok='Success', ko='Failure', save='death save', stale='This save is from another version: use --new.', seen='already visited', who='Who tries?', trust='trust', need='needs', advice='Tip: heal whoever is low on hit points.',

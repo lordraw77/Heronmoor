@@ -87,6 +87,8 @@ aside ul { padding-left:18px; font-size:13px }
 @keyframes shake { 20% { transform:translateX(-12px) } 40% { transform:translateX(11px) } 60% { transform:translateX(-8px) } 80% { transform:translateX(5px) } }
 .num { font:700 20px sans-serif; fill:#fff; text-anchor:middle }
 .cond { font:700 13px sans-serif; fill:#fff; text-anchor:middle }
+.life rect { transition:width .4s }
+.hpnum { font:700 17px sans-serif; fill:#fff; text-anchor:middle; paint-order:stroke; stroke:#000; stroke-width:3px }
 .shot { pointer-events:none; animation:fly .4s ease-in forwards }
 @keyframes fly { from { transform:translate(var(--x0),var(--y0)) rotate(var(--a)) } to { transform:translate(var(--x1),var(--y1)) rotate(var(--a)) } }
 .ring { fill:none; stroke-width:9; pointer-events:none; transform-box:fill-box; transform-origin:center; animation:ring .85s ease-out forwards }
