@@ -10,7 +10,7 @@ DATA = rules.load(ROOT / 'drowned_bell')
 DIFFS = ['easy', 'normal', 'hard', 'expert']
 
 def open_fight(t, encounter, foes, prepared=False):
-    """Scontro costruito a mano: tutti vicini, in fila, su un prato vuoto."""
+    """Hand-built fight: everyone close, in a row, on an empty field."""
     ids = [c['id'] for c in t.st['party']]
     pos = {c: [i, 5] for i, c in enumerate(ids)}
     pos.update({f'{k}_{n}': [i, 4] for i, (k, n) in enumerate(foes)})
@@ -21,11 +21,11 @@ def autoplay(store, cid, rng, stop=lambda st: False):
     st = store.load(cid)
     for _ in range(8000):
         if st['over'] or stop(st): return st
-        todo = actions(DATA, st)                            # a caso, ma senza camminare all'infinito
+        todo = actions(DATA, st)                            # random, but without walking forever
         better = [a for a in todo if a['type'] not in ('move', 'end_turn', 'dash', 'disengage')]
         if not better or rng.random() < .25: better = todo
         st, _ev = store.execute(cid, rng.choice(better), rng)
-    raise AssertionError('la partita non finisce')
+    raise AssertionError('the game does not end')
 
 class Base(unittest.TestCase):
     def setUp(self):
@@ -142,9 +142,9 @@ class Full(unittest.TestCase):
     def test_advantage_and_conditions(self):
         t = self.turn([('wolf', 1), ('wolf', 2)])
         wolf, brenna = t.who('wolf_1'), S.pc(t.st, 'brenna')
-        self.assertEqual(t.mode(wolf, brenna), 1)                       # branco
+        self.assertEqual(t.mode(wolf, brenna), 1)                       # pack tactics
         t.add_condition('wolf_1', 'poisoned')
-        self.assertEqual(t.mode(t.who('wolf_1'), brenna), 0)            # si annullano
+        self.assertEqual(t.mode(t.who('wolf_1'), brenna), 0)            # they cancel out
         t.add_condition('brenna', 'prone')
         self.assertEqual(t.mode(S.pc(t.st, 'brenna'), t.who('wolf_2')), -1)
 
@@ -205,14 +205,14 @@ class Grid(unittest.TestCase):
         rows = ['..........', '..........', '..........', '..#.......', '..#.......', '..#.......', '..........', '..........', '..........', '..........']
         t = self.fight(pos={'brenna': [1, 4], 'zombie_1': [9, 9]}, rows=rows)
         moves = {tuple(a['to']) for a in actions(DATA, t.st) if a['type'] == 'move'}
-        self.assertNotIn((2, 4), moves)                     # muro
-        self.assertNotIn((9, 4), moves)                     # troppo lontano
-        self.assertIn((5, 3), moves)                        # aggirandolo si arriva
+        self.assertNotIn((2, 4), moves)                     # wall
+        self.assertNotIn((9, 4), moves)                     # too far
+        self.assertIn((5, 3), moves)                        # reachable by going around
 
     def test_melee_needs_adjacency(self):
         t = self.fight(pos={'brenna': [0, 9], 'zombie_1': [0, 1]})
         kinds = [a for a in actions(DATA, t.st) if a['type'] == 'attack']
-        self.assertTrue(all(a.get('ranged') for a in kinds) and not kinds)     # 8 caselle: oltre il giavellotto
+        self.assertTrue(all(a.get('ranged') for a in kinds) and not kinds)     # 8 squares: beyond javelin range
         t.st['fight']['pos']['zombie_1'] = [0, 5]
         self.assertEqual([a.get('ranged') for a in actions(DATA, t.st) if a['type'] == 'attack'], [True])
 

@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Percentuale di vittoria per incontro, con gruppo riposato.  python3 simulate.py [partite]"""
+"""Win rate per encounter, with a rested party.  python3 simulate.py [games]"""
 import random, sys, pathlib
 from engine import ai, grid, rules, state as S
 from engine.game import Turn, actions, handle
 
 def naive(st, todo, rng):
-    """Attacca a caso (il mago e il chierico usano il trucchetto): niente risorse, niente cure."""
+    """Attacks at random (the wizard uses a cantrip): no resources, no healing."""
     basic = [a for a in todo if a['type'] == 'attack'] if st['actor'] not in ('nyx',) else \
             [a for a in todo if a.get('spell') == 'fire_bolt']
-    if not basic and not st['fight']['acted']:               # avanza a caso verso i nemici
+    if not basic and not st['fight']['acted']:               # advances towards the enemies
         moves = [a for a in todo if a['type'] == 'move']
         alive = [st['fight']['pos'][f['id']] for f in st['fight']['foes'] if f['cur'] > 0 and not f['out']]
         here = st['fight']['pos'][st['actor']]
@@ -20,7 +20,7 @@ def naive(st, todo, rng):
     return rng.choice(basic)
 
 def tactical(st, todo, rng, data=None):
-    """La stessa tattica dei compagni."""
+    """The same tactics as the companions."""
     return ai.choose(data, st, todo)
 
 def play(data, enc, diff, smart, rng):
@@ -44,4 +44,4 @@ if __name__ == '__main__':
     for enc in ('A', 'B', 'H', 'I'):
         for diff in ('easy', 'normal', 'hard', 'expert'):
             r = [100 * sum(play(data, enc, diff, s, rng) for _ in range(n)) / n for s in (False, True)]
-            print(f'{enc} {diff:7} ingenuo {r[0]:5.1f}%  tattico {r[1]:5.1f}%')
+            print(f'{enc} {diff:7} naive {r[0]:5.1f}%  tactical {r[1]:5.1f}%')

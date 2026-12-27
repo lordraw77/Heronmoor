@@ -1,18 +1,17 @@
-# Da fare
+# To do
 
-## Prima di pubblicare
-- [ ] Provare `docker compose up`, backup e ripristino su una macchina con Docker
-- [ ] Controllare il nome Heronmoor: marchi (EUIPO, classi 9 e 41), dominio, repository
-- [ ] Scrivere HERONMOOR_SOURCE_URL con l'indirizzo del repository pubblico
-- [ ] Decidere la licenza dei testi delle avventure (oggi seguono la AGPL del repository)
-- [ ] Rileggere i contenuti per escludere testi presi da manuali
-- [ ] README in inglese
-- [ ] Controllare i nomi italiani sull'SRD ufficiale
+## Before publishing
+- [ ] Try `docker compose up`, backup and restore on a machine with Docker
+- [ ] Check the Heronmoor name: trademarks (EUIPO, classes 9 and 41), domain, repository
+- [ ] Set HERONMOOR_SOURCE_URL to the address of the public repository
+- [ ] Decide the license of the adventure texts (today they follow the repository's AGPL)
+- [ ] Reread the content to exclude text taken from manuals
+- [ ] Check the Italian names against the official SRD
 
-## Gioco
-- [ ] Creazione guidata del personaggio (R02)
-- [ ] Game Master con modello: testo libero, dialoghi, memoria (R03, R09); scegliere i modelli
-- [ ] Account e party online (R10, R22)
-- [ ] PWA completa: service worker (oggi c'e' solo il manifest)
-- [ ] Prova su telefoni e tablet veri
-- [ ] Durata obiettivo di una serata
+## Game
+- [ ] Guided character creation (R02)
+- [ ] Model-driven Game Master: free text, dialogue, memory (R03, R09); choose the models
+- [ ] Accounts and online party (R10, R22)
+- [ ] Full PWA: service worker (today there is only the manifest)
+- [ ] Try on real phones and tablets
+- [ ] Target length of an evening session

@@ -17,7 +17,7 @@ COPY --from=web /web/dist web/dist
 RUN useradd --system --uid 10001 heron && mkdir /data && chown heron /data
 USER heron
 VOLUME /data
-ENV HERONMOOR_DB=/data/partite.db PYTHONUNBUFFERED=1
+ENV HERONMOOR_DB=/data/games.db PYTHONUNBUFFERED=1
 EXPOSE 8000
 HEALTHCHECK CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"
 CMD ["python", "server.py", "--host", "0.0.0.0"]

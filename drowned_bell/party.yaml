@@ -1,4 +1,4 @@
-# Livello 1 secondo SRD 5.2.1. heals/slots si ricaricano con il riposo notturno.
+# Level 1 per SRD 5.2.1. heals/slots recharge with a night's rest.
 characters:
 - {id: brenna, hit_die: 10, con: 2, name: Brenna, class: fighter, hp: 12, ac: 16, dex: 1, hit: 5, dmg: 1d8+3, dtype: slashing, strength: 16,
    saves: {str: 5, dex: 1, con: 4, wis: 1}, second_wind: 2, escape: 5, ranged: {name: javelin, hit: 5, dmg: 1d6+3, dtype: piercing, range: 6},
@@ -15,7 +15,7 @@ characters:
    spells: [fire_bolt, magic_missile, burning_hands, sleep, shield],
    skills: {investigation: 5, insight: 1}}
 levels:
-  # punti ferita: valore fisso SRD + Costituzione. Numeri = cio' che cambia a quel livello.
+  # hit points: SRD fixed value + Constitution. Numbers = what changes at that level.
   fighter: {hp: 8, 2: {surge: 1}, 3: {second_wind: 3}}
   rogue: {hp: 6, 3: {sneak: 2d6}}
   cleric: {hp: 7, 2: {slots: 3}, 3: {slots: 4}}

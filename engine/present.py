@@ -1,4 +1,4 @@
-"""Testi per il giocatore: diario, etichette dei comandi, domanda del momento."""
+"""Player-facing text: journal, command labels, current prompt, errors."""
 from . import llm, state as S
 
 UI = {
@@ -64,6 +64,16 @@ EXTRA = {
  'en': dict(move='Move', dash='Dash', disengage='Disengage', shot='Shoot', opportunity='Opportunity attack',
     stood='stands up', area='area of effect', ally='also hits allies', fight_on='Fight', leg='squares')}
 
+# error messages are written in English in the code; player translations live here
+ERRORS = {'it': {
+    'roll not pending': 'tiro non in attesa',
+    'stale state: reload': 'stato superato: ricaricare',
+    'action not valid now': 'azione non valida ora',
+    'game not found or from another version': "partita non trovata o di un'altra versione",
+    'invalid difficulty': 'difficoltà non valida',
+    'invalid control or character': 'controllo o personaggio non valido'}}
+
+def error_text(message, lang): return ERRORS.get(lang, {}).get(message, message)
 
 class Presenter:
     def __init__(self, data, st, lang):
@@ -83,7 +93,7 @@ class Presenter:
     def say(self, facts): return llm.narrate(facts, self.lang) or facts
 
     def line(self, ev):
-        """Il testo di un evento pubblico per il diario; None se non c'e' niente da dire."""
+        """Journal text for a public event; None if there is nothing to say."""
         u, t, p = self.u, ev['type'], ev['payload']
         if t == 'action_taken' and p.get('place'): return f"— {self.t('loc.' + p['place'])} —"
         if t == 'encounter_started':

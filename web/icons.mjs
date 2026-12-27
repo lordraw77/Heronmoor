@@ -1,4 +1,4 @@
-// Estrae dal pacchetto solo le icone usate (game-icons.net, CC BY 3.0).
+// Extracts only the icons in use from the package (game-icons.net, CC BY 3.0).
 import fs from 'node:fs'
 const set = JSON.parse(fs.readFileSync('node_modules/@iconify-json/game-icons/icons.json'))
 const map = {
@@ -20,7 +20,7 @@ const map = {
 const out = {}
 for (const [k, v] of Object.entries(map)) {
   const icon = set.icons[v] || set.icons[set.aliases?.[v]?.parent]
-  if (!icon) throw new Error('manca ' + v)
+  if (!icon) throw new Error('missing ' + v)
   out[k] = icon.body
 }
 fs.writeFileSync('src/icons.js', 'export default ' + JSON.stringify(out))

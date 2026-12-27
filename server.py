@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Heronmoor nel browser.  python3 server.py  ->  http://localhost:8000"""
+"""Heronmoor in the browser.  python3 server.py  ->  http://localhost:8000"""
 import argparse, base64, os, pathlib, secrets
 from fastapi import FastAPI, HTTPException, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from engine import game, rules, state as S
-from engine.present import Presenter
+from engine.present import Presenter, error_text
 from engine.store import Store
 
 ROOT = pathlib.Path(__file__).parent
@@ -69,7 +69,7 @@ def view(store, cid, lang):
     }
 
 def played(store, lang, cid, events):
-    """Eventi pubblici di un comando, con il testo e cio' che serve ad animarli."""
+    """Public events of a command, with their text and what is needed to animate them."""
     p = Presenter(DATA, store.load(cid), lang)
     out = []
     for e in events:
@@ -93,7 +93,7 @@ def played(store, lang, cid, events):
 LOOPBACK = ('127.0.0.1', 'localhost', '::1')
 
 def authorized(header, password):
-    """HTTP Basic: il nome utente e' libero, conta solo la password condivisa."""
+    """HTTP Basic: any user name, only the shared password matters."""
     try:
         kind, value = header.split(' ', 1)
         given = base64.b64decode(value, validate=True).decode().split(':', 1)[1]
@@ -115,9 +115,9 @@ def build(db, password=None):
 
     def lang_ok(lang): return lang if lang in ('it', 'en') else 'it'
 
-    def check(cid):
+    def check(cid, lang):
         try: store.load(cid)
-        except (TypeError, ValueError): raise HTTPException(404, 'partita non trovata o di un\'altra versione')
+        except (TypeError, ValueError): raise HTTPException(404, error_text('game not found or from another version', lang))
 
     @app.get('/api/meta')
     async def meta(lang: str = 'it'):
@@ -132,15 +132,16 @@ def build(db, password=None):
                 'party': [{'id': c['id'], 'name': c['name'], 'cls': c['class']} for c in DATA['party']['characters']]}
 
     @app.post('/api/games')
-    async def new(body: New):
-        if body.difficulty not in LEVELS: raise HTTPException(400, 'difficolta non valida')
+    async def new(body: New, lang: str = 'it'):
+        lang = lang_ok(lang)
+        if body.difficulty not in LEVELS: raise HTTPException(400, error_text('invalid difficulty', lang))
         try: return {'id': store.create(body.difficulty, body.control, body.hero)}
-        except ValueError as e: raise HTTPException(400, str(e))
+        except ValueError as e: raise HTTPException(400, error_text(str(e), lang))
 
     @app.get('/api/games/{cid}')
     async def get(cid: str, lang: str = 'it'):
-        check(cid)
         lang = lang_ok(lang)
+        check(cid, lang)
         p = Presenter(DATA, store.load(cid), lang)
         log = []
         for e in store.events(cid)[-60:]:
@@ -151,10 +152,10 @@ def build(db, password=None):
 
     @app.post('/api/games/{cid}/command')
     async def command(cid: str, body: Command, lang: str = 'it'):
-        check(cid)
         lang = lang_ok(lang)
+        check(cid, lang)
         try: _, events = store.execute(cid, dict(body.command, campaign_seq=body.seq))
-        except game.Rejected as e: raise HTTPException(409, str(e))
+        except game.Rejected as e: raise HTTPException(409, error_text(str(e), lang))
         return {'events': played(store, lang, cid, events), 'view': view(store, cid, lang)}
 
     web = ROOT / 'web' / 'dist'
@@ -162,19 +163,19 @@ def build(db, password=None):
     return app
 
 def dev():
-    """Fabbrica per uvicorn --reload (compose.dev.yaml)."""
-    return build(os.getenv('HERONMOOR_DB', 'partite.db'), os.getenv('HERONMOOR_PASSWORD'))
+    """Factory for uvicorn --reload (compose.dev.yaml)."""
+    return build(os.getenv('HERONMOOR_DB', 'games.db'), os.getenv('HERONMOOR_PASSWORD'))
 
 def main():
     import uvicorn
     a = argparse.ArgumentParser(description=__doc__)
-    a.add_argument('--host', default='127.0.0.1', help='0.0.0.0 per giocare anche da telefono e tablet in rete locale')
+    a.add_argument('--host', default='127.0.0.1', help='use 0.0.0.0 to also play from phones and tablets on the local network')
     a.add_argument('--port', type=int, default=8000)
-    a.add_argument('--db', default=os.getenv('HERONMOOR_DB', 'partite.db'))
+    a.add_argument('--db', default=os.getenv('HERONMOOR_DB', 'games.db'))
     args = a.parse_args()
     password = os.getenv('HERONMOOR_PASSWORD')
     if args.host not in LOOPBACK and not password and os.getenv('HERONMOOR_OPEN') != '1':
-        a.error('per ascoltare in rete imposta HERONMOOR_PASSWORD (oppure HERONMOOR_OPEN=1 su una rete fidata)')
+        a.error('to listen on the network set HERONMOOR_PASSWORD (or HERONMOOR_OPEN=1 on a trusted network)')
     uvicorn.run(build(args.db, password), host=args.host, port=args.port)
 
 if __name__ == '__main__':

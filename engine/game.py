@@ -1,12 +1,12 @@
-"""Comando -> eventi. Ogni casualita' nasce qui e finisce scritta nell'evento.
-Combattimento su griglia: posizioni e movimento stanno nello stato, la geometria in grid.py."""
+"""Command -> events. All randomness starts here and is written into the event.
+Grid combat: positions and movement live in the state, geometry in grid.py."""
 import copy
 from . import ai, grid, rules, state as S
 from .spells import SPELLS
 from .story import Story
 
 class Rejected(Exception):
-    """Comando non valido ora: lo stato non cambia."""
+    """Command not valid right now: the state does not change."""
 
 MINDLESS = ('undead', 'construct', 'ooze')
 HELPLESS = ('paralyzed', 'unconscious')
@@ -48,7 +48,7 @@ class Turn(Story):
                 if e['clue'] not in self.st['clues']: self.emit('clue_found', clue=e['clue'])
             elif 'take' in e: self.emit('item_changed', item=e['take'], delta=-1)
 
-    # ---- coda del combattimento ----------------------------------------
+    # ---- combat queue --------------------------------------------------
     @property
     def fight(self): return self.st['fight']
 
@@ -67,7 +67,7 @@ class Turn(Story):
     def start_fight(self, enc_id, after, override=None):
         enc = self.encounter(enc_id)
         counts = dict(override or enc['monsters'][self.st['difficulty']])
-        for m in enc.get('minus', []):                        # i preparativi tolgono un nemico
+        for m in enc.get('minus', []):                        # preparations remove one enemy
             if m['flag'] in self.st['flags'] and counts.get(m['monster'], 0) > 1: counts[m['monster']] -= 1
         alarm = enc.get('alarm')
         prepared = bool(alarm and alarm['flag'] in self.st['flags'])
@@ -97,16 +97,16 @@ class Turn(Story):
         self.run()
 
     def run(self):
-        """Dopo una decisione: il turno resta aperto finche' il giocatore non lo chiude."""
+        """After a decision: the turn stays open until the player ends it."""
         f = self.fight
-        if self.busy or not f or self.st['pending']: return       # c'e' un tiro da fare
+        if self.busy or not f or self.st['pending']: return       # there is a roll to make
         a = self.st['actor']
         if a and f['queue'] and f['queue'][0]['s'] == 'end_turn' and self.alive_foes() and self.standing() \
                 and can_act(S.pc(self.st, a)):
             return self.emit('turn_started', actor=a)
         self.advance()
 
-    # ---- spazio --------------------------------------------------------
+    # ---- space ---------------------------------------------------------
     def at(self, cid): return self.fight['pos'][cid]
 
     def free_near(self, g, start, taken):
@@ -116,7 +116,7 @@ class Turn(Story):
     def fleeing(self): return [f['id'] for f in self.fight['foes'] if f['cur'] <= 0 or f['out']]
 
     def reach(self, cid, budget):
-        """Caselle dove cid puo' arrivare: i nemici sbarrano, gli amici si attraversano."""
+        """Squares cid can reach: enemies block, friends can be passed through."""
         return reachable(self.st, cid, budget)
 
     def speed(self, c):
@@ -124,13 +124,13 @@ class Turn(Story):
         return c.get('speed', 6)
 
     def threats(self, side, frm, to):
-        """Chi puo' fare un attacco di opportunita' su chi va da frm a to."""
+        """Who can make an opportunity attack on someone moving from frm to to."""
         others = self.st['party'] if side == 'foe' else self.alive_foes()
         return [o for o in others if can_act(o) and not o['used_reaction']
                 and grid.adjacent(self.at(o['id']), frm) and not grid.adjacent(self.at(o['id']), to)]
 
     def do_move(self, step):
-        """Cammina casella per casella; un attacco di opportunita' interrompe e poi si riprende."""
+        """Walks square by square; an opportunity attack interrupts, then movement resumes."""
         cid, path = step['actor'], step['path']
         c = self.who(cid)
         if c['cur'] <= 0 or c.get('out') or any(S.has(c, x) for x in HELPLESS + ('grappled', 'restrained', 'swallowed')): return
@@ -164,14 +164,14 @@ class Turn(Story):
         self.attack_as_companion(cid, fid)
 
     def do_resume(self, step):
-        """Ritorno al turno dopo un movimento interrotto."""
+        """Back to the turn after an interrupted move."""
         c = S.pc(self.st, step['actor'])
         if can_act(c) and self.controlled(c['id']) and self.alive_foes():
             self.emit('turn_started', actor=c['id'])
             return True
 
     def advance(self):
-        """Avanza finche' serve una decisione del giocatore o lo scontro finisce."""
+        """Advances until the player must decide or the fight ends."""
         while self.fight:
             if self.fight['order']:
                 if not self.alive_foes(): return self.end_fight('won')
@@ -181,10 +181,10 @@ class Turn(Story):
                 continue
             step, rest = self.fight['queue'][0], self.fight['queue'][1:]
             self.set_queue(rest)
-            if getattr(self, 'do_' + step['s'])(step): return       # in attesa del giocatore
+            if getattr(self, 'do_' + step['s'])(step): return       # waiting for the player
 
     def request(self, **p):
-        self.emit('roll_requested', id=f"r{self.st['seq'] + 1}", **p)     # id unico: si risolve una volta
+        self.emit('roll_requested', id=f"r{self.st['seq'] + 1}", **p)     # unique id: resolves only once
         return True
 
     def do_initiative(self, step):
@@ -218,7 +218,7 @@ class Turn(Story):
         self.set_queue(aura + [{'s': 'pc_turn', 'actor': cid}, {'s': 'end_turn', 'actor': cid}])
 
     def expire(self, when, cid):
-        """Toglie le condizioni a tempo legate al turno di cid."""
+        """Removes timed conditions tied to cid's turn."""
         for c in self.st['party'] + self.fight['foes']:
             for x in list(c['conditions']):
                 if x.get('until') == when and x.get('source' if when == 'source_start' else 'owner') == cid:
@@ -229,7 +229,7 @@ class Turn(Story):
         c = self.who(cid)
         for x in list(c['conditions']):
             if x.get('until') == 'target_end':
-                if x.get('fresh'):                      # presa ora: dura fino alla fine del PROSSIMO turno
+                if x.get('fresh'):                      # just applied: lasts until the end of the NEXT turn
                     self.emit('condition_removed', target=cid, name=x['name'])
                     self.emit('condition_added', target=cid, condition=dict(x, fresh=False))
                 else:
@@ -245,7 +245,7 @@ class Turn(Story):
                 if self.controlled(cid): return self.request(kind='death_save', actor=cid)
                 self.emit('death_save', actor=cid, d20=self.rng.randint(1, 20))
             return
-        if S.has(c, 'prone'):                                   # rialzarsi costa mezzo movimento
+        if S.has(c, 'prone'):                                   # standing up costs half the movement
             self.emit('condition_removed', target=cid, name='prone')
             self.emit('stood_up', actor=cid, cost=c.get('speed', 6) // 2)
         if not can_act(c): return
@@ -254,7 +254,7 @@ class Turn(Story):
         self.push({'s': 'ai', 'actor': cid, 'n': 0})
 
     def do_ai(self, step):
-        """Un compagno sceglie e fa un comando per volta, con le stesse regole del giocatore."""
+        """A companion picks and runs one command at a time, under the player's rules."""
         cid = step['actor']
         c = S.pc(self.st, cid)
         if not can_act(c) or step['n'] > 8 or not self.alive_foes(): return
@@ -266,9 +266,9 @@ class Turn(Story):
         self.perform(cmd)
         self.busy = False
 
-    # ---- condizioni, vantaggio, danni ----------------------------------
+    # ---- conditions, advantage, damage ---------------------------------
     def mode(self, attacker, target, ranged=False):
-        """+1 vantaggio, -1 svantaggio, 0 normale."""
+        """+1 advantage, -1 disadvantage, 0 normal."""
         adv = dis = False
         if any(S.has(target, x) for x in HELPLESS + ('restrained', 'swallowed')): adv = True
         if S.has(target, 'marked'): adv = True
@@ -281,7 +281,7 @@ class Turn(Story):
         if 'pack_tactics' in traits and any(f is not attacker and f['kind'] and can_act(f) for f in self.alive_foes()): adv = True
         if 'blood_frenzy' in traits and target['cur'] < target['max']: adv = True
         if target.get('kind') == 'specter' and self.st['items'].get('lantern'): adv = True
-        if ranged and self.fight.get('pos'):               # tirare con un nemico addosso e' difficile
+        if ranged and self.fight.get('pos'):               # shooting with an enemy next to you is hard
             mine = self.at(attacker['id'])
             others = self.alive_foes() if 'class' in attacker else self.st['party']
             if any(can_act(o) and grid.adjacent(mine, self.at(o['id'])) for o in others): dis = True
@@ -303,7 +303,7 @@ class Turn(Story):
         self.emit('concentration', actor=cid, spell=None)
 
     def release(self, foe_id):
-        """Chi era afferrato o ingoiato da foe_id torna libero."""
+        """Frees whoever was grappled or swallowed by foe_id."""
         for c in self.st['party']:
             for x in list(c['conditions']):
                 if x.get('source') == foe_id and x['name'] in ('grappled', 'restrained', 'swallowed'):
@@ -318,7 +318,7 @@ class Turn(Story):
         self.emit('damage', side='pc', target=cid, source=source, amount=amount)
         if not amount: return
         c = S.pc(self.st, cid)
-        if was == 0 and self.diff['death'] and not c['dead']:      # danni a chi e' gia' a terra
+        if was == 0 and self.diff['death'] and not c['dead']:      # damage to someone already down
             self.emit('death_failed', actor=cid)
         elif c['cur'] == 0 and was > 0:
             if self.diff['death'] and amount - was >= c['max']:
@@ -378,7 +378,7 @@ class Turn(Story):
         self.emit('save_result', target=fid, ability=ability, ok=ok)
         return ok
 
-    # ---- tiri salvezza dei personaggi ----------------------------------
+    # ---- character saving throws ---------------------------------------
     def do_save(self, step):
         cid, ability = step['actor'], step['ability']
         c = S.pc(self.st, cid)
@@ -400,7 +400,7 @@ class Turn(Story):
 
     def after_save(self, cid, p, ok):
         then = p['then']
-        if 'amount' in then:                                  # area: meta' danni se riesce
+        if 'amount' in then:                                  # area: half damage on a success
             return self.hurt_pc(cid, then['amount'] // 2 if ok else then['amount'], then['source'])
         if ok: return
         if then.get('concentration'): return self.end_concentration(cid)
@@ -414,7 +414,7 @@ class Turn(Story):
             self.emit('died', actor=cid)
             self.emit('healed', target=then['source'], amount=rules.roll(then['heal'], self.rng))
 
-    # ---- turno dei mostri ----------------------------------------------
+    # ---- monster turns -------------------------------------------------
     def target(self, among=None):
         targets = among or [c for c in self.standing() if not S.has(c, 'swallowed')] or self.standing()
         tactic = self.diff['tactic']
@@ -436,7 +436,7 @@ class Turn(Story):
         f = self.who(fid)
         if f['cur'] <= 0 or f['out']: return
         drowsy = next((x for x in f['conditions'] if x['name'] == 'incapacitated'), None)
-        if drowsy:                      # Sonno: secondo tiro salvezza, se fallisce si addormenta
+        if drowsy:                      # Sleep: second saving throw, on a failure it falls asleep
             ok = self.foe_save(fid, 'wis', drowsy['dc'])
             self.emit('condition_removed', target=fid, name='incapacitated')
             if not ok: self.add_condition(fid, 'unconscious', spell=drowsy['spell'], caster=drowsy['caster'])
@@ -445,7 +445,7 @@ class Turn(Story):
         stood = S.has(f, 'prone')
         if stood: self.emit('condition_removed', target=fid, name='prone')
         swallowed = next((c for c in self.st['party'] if any(x['name'] == 'swallowed' and x['source'] == fid for x in c['conditions'])), None)
-        if swallowed:                                   # chi ingoia digerisce e non morde
+        if swallowed:                                   # a swallower digests instead of biting
             self.hurt_pc(swallowed['id'], rules.roll(f['swallow']['dmg'], self.rng), fid)
             return
         if 'swallow' in f:
@@ -500,7 +500,7 @@ class Turn(Story):
         self.push(*steps, *[{'s': 'foe_attack', 'foe': fid, 'attack': n} for n in names])
 
     def approach_path(self, fid, stood):
-        """Se non ha nessuno a fianco, va verso il bersaglio; al massimo corre il doppio."""
+        """With nobody adjacent, moves towards the target; dashes at most to double speed."""
         f, here = self.who(fid), self.at(fid)
         speed = 0 if S.has(f, 'restrained') or S.has(f, 'grappled') else f.get('speed', 6)
         if stood: speed //= 2
@@ -512,7 +512,7 @@ class Turn(Story):
         near = [(cost, len(path), p) for p, (cost, path) in every.items() if grid.adjacent(p, goal)]
         if near:
             path = every[min(near)[2]][1]
-        else:                                                # bersaglio irraggiungibile: avvicinati
+        else:                                                # target unreachable: get closer
             if not every: return None
             path = every[min(every, key=lambda p: (grid.dist(p, goal), every[p][0]))][1]
         budget = speed if shooter else speed * (1 if any(
@@ -541,7 +541,7 @@ class Turn(Story):
         atk = f['attacks'][step['attack']]
         here = self.at(f['id'])
         far = 1 if not atk.get('ranged') else 12
-        if step.get('target'):                               # attacco di opportunita'
+        if step.get('target'):                               # opportunity attack
             among = [c for c in self.standing() if c['id'] == step['target']]
         else:
             among = [c for c in self.standing() if not S.has(c, 'swallowed') and grid.dist(here, self.at(c['id'])) <= far
@@ -556,7 +556,7 @@ class Turn(Story):
             return
         hit = dict(step, target=t['id'], total=total, crit=d20 == 20 or any(S.has(t, x) for x in HELPLESS))
         if 'shield' in t.get('spells', []) and t['slots_left'] and not t['used_reaction'] and can_act(t) \
-                and not S.has(t, 'shielded') and d20 != 20 and total < t['ac'] + 5:  # solo se para il colpo
+                and not S.has(t, 'shielded') and d20 != 20 and total < t['ac'] + 5:  # only if it blocks the hit
             if self.controlled(t['id']):
                 self.push({'s': 'hit', 'hit': hit})
                 self.emit('reaction_offered', id=f"r{self.st['seq'] + 1}", kind='shield', actor=t['id'], source=f['id'], hit_roll=total)
@@ -605,7 +605,7 @@ class Turn(Story):
         f = self.fight
         return f['order'][f['turn']][1]
 
-    # ---- azioni dei personaggi ------------------------------------------
+    # ---- character actions ----------------------------------------------
     def attack_roll_mode(self, cid, p):
         ranged = p['kind'] == 'spell_attack' or p.get('ranged', False)
         return self.mode(S.pc(self.st, cid), self.who(p['target']), ranged)
@@ -656,14 +656,14 @@ class Turn(Story):
             self.hurt_foe(target, sum(rules.roll(sp['dmg'], self.rng) for _ in range(sp['darts'])), sp['type'], cid)
         elif 'save' in sp:
             targets, friends = [target], []
-            if 'cone' in sp:                                  # il fuoco non distingue amici e nemici
+            if 'cone' in sp:                                  # fire does not tell friend from foe
                 cells = set(grid.cone(self.fight['grid'], self.at(cid), self.at(target), sp['cone']))
                 targets = [f['id'] for f in self.alive_foes() if tuple(self.at(f['id'])) in cells]
                 friends = [o['id'] for o in self.standing() if o['id'] != cid and tuple(self.at(o['id'])) in cells]
                 self.emit('area', spell=name, cells=sorted(map(list, cells)))
             elif 'radius' in sp:
                 targets = [f['id'] for f in self.alive_foes() if grid.dist(self.at(f['id']), self.at(target)) <= sp['radius']]
-            dmg = rules.roll(sp['dmg'], self.rng) if 'dmg' in sp else 0      # un solo tiro per tutta l'area
+            dmg = rules.roll(sp['dmg'], self.rng) if 'dmg' in sp else 0      # a single roll for the whole area
             for fid in targets:
                 ok = self.foe_save(fid, sp['save'], c['spell_dc'])
                 if 'condition' in sp:
@@ -724,7 +724,7 @@ class Turn(Story):
         if not self.fight['acted']: self.emit('action_used')
 
     def perform(self, cmd):
-        """Un comando di combattimento del personaggio di turno (giocatore o compagno)."""
+        """A combat command from the acting character (player or companion)."""
         me, kind = self.st['actor'], cmd['type']
         c = S.pc(self.st, me)
         sp = SPELLS.get(cmd.get('spell'), {})
@@ -740,7 +740,7 @@ class Turn(Story):
             self.emit('resource_used', what='surge', actor=me)
         elif kind in ('dash', 'disengage'):
             if c['class'] == 'rogue' and self.st['level'] >= 2 and not self.fight['bonus_used']:
-                self.emit('bonus_used')                       # azione scaltra
+                self.emit('bonus_used')                       # cunning action
             else: self.action()
             self.emit('dashed' if kind == 'dash' else 'disengaged', actor=me)
         elif kind == 'escape':
@@ -771,14 +771,14 @@ class Turn(Story):
         self.run()
 
     def ask(self, **p):
-        """Chiede il tiro al giocatore; per un compagno lo tira subito."""
+        """Asks the player to roll; rolls at once for a companion."""
         self.request(**p)
         if not self.controlled(p['actor']): self.resolve(self.st['pending']['id'])
 
-    # ---- tiri e scelte del giocatore ------------------------------------
+    # ---- player rolls and choices ---------------------------------------
     def resolve(self, roll_id):
         p = self.st['pending']
-        if not p or p['id'] != roll_id: raise Rejected('tiro non in attesa')
+        if not p or p['id'] != roll_id: raise Rejected('roll not pending')
         kind, cid = p['kind'], p['actor']
         mode = p.get('mode', 0)
         d20, dice = self.d20(mode)
@@ -838,7 +838,7 @@ def open_places(data, st):
     return out
 
 def actions(data, st):
-    """Comandi validi adesso. I client mostrano solo questi."""
+    """Commands valid right now. Clients show only these."""
     phase = st['phase']
     if phase in ('explore', 'night'):
         out = [{'type': 'visit', 'place': l} for l in open_places(data, st)]
@@ -901,11 +901,11 @@ def actions(data, st):
     return out
 
 def handle(data, st, command, rng=rules.SECRET):
-    """Ritorna (nuovo stato, eventi). Non modifica lo stato ricevuto."""
+    """Returns (new state, events). Does not modify the state passed in."""
     cmd = dict(command)
     seq = cmd.pop('campaign_seq', st['seq'])
-    if seq != st['seq']: raise Rejected('stato superato: ricaricare')
-    if cmd not in actions(data, st): raise Rejected('azione non valida ora')
+    if seq != st['seq']: raise Rejected('stale state: reload')
+    if cmd not in actions(data, st): raise Rejected('action not valid now')
     t = Turn(data, st, rng)
     kind = cmd['type']
     if kind == 'visit': t.visit(cmd['place'])

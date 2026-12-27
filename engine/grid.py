@@ -1,4 +1,4 @@
-"""Geometria della griglia: 1 casella = 1,5 m. Funzioni pure, niente dadi."""
+"""Grid geometry: 1 square = 5 ft (1.5 m). Pure functions, no dice."""
 import heapq
 
 FLOOR, WALL, OBSTACLE = '.', '#', 'o'
@@ -26,7 +26,7 @@ def open_(m, p): return inside(m, p) and tile(m, p) not in BLOCKING
 
 def cost(m, p): return 2 if tile(m, p) in DIFFICULT else 1
 
-def dist(a, b): return max(abs(a[0] - b[0]), abs(a[1] - b[1]))      # in diagonale costa 1, come nel 2024
+def dist(a, b): return max(abs(a[0] - b[0]), abs(a[1] - b[1]))      # a diagonal costs 1, as in the 2024 rules
 
 def adjacent(a, b): return dist(a, b) == 1
 
@@ -37,8 +37,8 @@ def around(m, p):
             if (dx or dy) and open_(m, q): yield q
 
 def paths(m, start, budget, blocked=(), occupied=()):
-    """Tutte le caselle raggiungibili: {casella: (costo, percorso senza la partenza)}.
-    blocked non si attraversa; occupied si attraversa ma non ci si ferma."""
+    """All reachable squares: {square: (cost, path without the start)}.
+    blocked cannot be crossed; occupied can be crossed but not stopped on."""
     blocked, occupied = {tuple(p) for p in blocked}, {tuple(p) for p in occupied}
     start = tuple(start)
     best, queue = {start: (0, [])}, [(0, 0, start)]
@@ -56,17 +56,17 @@ def paths(m, start, budget, blocked=(), occupied=()):
     return {p: v for p, v in best.items() if p != start and p not in occupied}
 
 def line(a, b):
-    """Caselle attraversate dalla linea tra a e b (estremi esclusi)."""
+    """Squares crossed by the line between a and b (ends excluded)."""
     n = dist(a, b)
     return [(round(a[0] + (b[0] - a[0]) * i / n), round(a[1] + (b[1] - a[1]) * i / n)) for i in range(1, n)]
 
 def sight(m, a, b): return all(tile(m, p) != WALL for p in line(a, b))
 
 def cone(m, origin, towards, length):
-    """Caselle di un cono che parte da origin verso towards."""
+    """Squares of a cone starting at origin and pointing towards."""
     vx, vy = towards[0] - origin[0], towards[1] - origin[1]
     norm = (vx * vx + vy * vy) ** .5
-    if not norm: return [tuple(origin)]                  # da dentro lo stomaco
+    if not norm: return [tuple(origin)]                  # from inside the stomach
     out = []
     w, h = size(m)
     for y in range(h):

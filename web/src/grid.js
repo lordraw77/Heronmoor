@@ -1,4 +1,4 @@
-// Solo per l'anteprima delle aree: il calcolo vero lo fa il server (engine/grid.py).
+// Only for the area preview: the real computation is done by the server (engine/grid.py).
 export const dist = (a, b) => Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]))
 function sight(rows, a, b) {
   const n = dist(a, b)

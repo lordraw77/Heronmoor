@@ -1,4 +1,4 @@
-"""Flusso della storia: giorni, notti, luoghi, scene, sfide e finali. I contenuti sono in script.yaml."""
+"""Story flow: days, nights, places, scenes, challenges and endings. Content lives in script.yaml."""
 import itertools
 from . import rules, state as S
 
@@ -11,7 +11,7 @@ class Story:
 
     def done(self, enc_id): return f'done_{enc_id}' in self.st['flags']
 
-    # ---- visita -------------------------------------------------------
+    # ---- visit --------------------------------------------------------
     def visit(self, lid):
         night = self.st['night']
         self.emit('action_taken', cost=0 if night else 1, place=lid)
@@ -19,7 +19,7 @@ class Story:
         self.approach_place()
 
     def wander(self):
-        """Di notte si rischia un incontro vagante (tiro nascosto)."""
+        """At night there is a risk of a wandering encounter (hidden roll)."""
         w = self.script['wandering']
         d = self.rng.randint(1, w['die'])
         self.emit('roll_resolved', visibility='gm', kind='wander', die=w['die'], value=d)
@@ -49,7 +49,7 @@ class Story:
     def arrive(self):
         lid = self.st['place']
         loc = self.location(lid)
-        if 'check' in loc and f'passed_{lid}' not in self.st['flags']:     # si puo' ritentare
+        if 'check' in loc and f'passed_{lid}' not in self.st['flags']:     # can be retried
             self.emit('check_offered', place=lid)
             return
         if 'check' not in loc and lid not in self.st['visited']:
@@ -64,7 +64,7 @@ class Story:
         else: self.leave()
 
     def choices(self):
-        """Scelte disponibili nel luogo attuale."""
+        """Choices available in the current place."""
         lid, out = self.st['place'], []
         for c in self.script['choices']:
             if lid not in ([c['at']] if isinstance(c['at'], str) else c['at']): continue
@@ -99,7 +99,7 @@ class Story:
         self.emit('outcome', id=p['id'], ok=ok)
         self.effects(p['on_success' if ok else 'on_fail'])
         if ok: self.scene()
-        else: self.leave()                                    # l'acqua sale: bisogna tornare
+        else: self.leave()                                    # the water rises: you have to come back
 
     def attempt(self, c, context):
         if 'challenge' in c:
@@ -110,7 +110,7 @@ class Story:
         self.outcome(c, True, context)
 
     def skill_roll(self, kind, skill, dc, who=None, mode=0, **extra):
-        """Tira il personaggio del giocatore; se comanda tutti, il piu' adatto."""
+        """The player's character rolls; when commanding everyone, the best suited one."""
         party = self.standing() or [x for x in self.st['party'] if not x['dead']]
         if who is None:
             hero = [x for x in party if x['id'] == self.st['hero']]
@@ -125,7 +125,7 @@ class Story:
     def outcome(self, c, ok, context):
         self.emit('outcome', id=c['id'], ok=ok)
         self.effects(c.get('ok' if ok else 'ko', []))
-        if context:                                           # alternativa al combattimento
+        if context:                                           # alternative to fighting
             if not ok: return self.start_fight(context['encounter'], context['after'])
             self.resolve_encounter(context['encounter'])
             return self.after_encounter(context['after'])
@@ -133,7 +133,7 @@ class Story:
             return self.begin(c['encounter'], 'scene')
         self.scene()
 
-    # ---- sfide a piu' tiri ---------------------------------------------
+    # ---- multi-roll challenges-----------------------------------------
     def challenge_step(self):
         ch = self.st['challenge']
         c = self.find(ch['id'], ch['context'])
@@ -141,7 +141,7 @@ class Story:
         party = self.standing() or [x for x in self.st['party'] if not x['dead']]
         hero = [x for x in party if x['id'] == self.st['hero']]
         n = ch['ok'] + ch['ko']
-        who = hero[0] if hero and n % 2 == 0 else party[n % len(party)]     # il protagonista tira spesso
+        who = hero[0] if hero and n % 2 == 0 else party[n % len(party)]     # the hero rolls often
         mode = 1 if rule.get('advantage_flag') in self.st['flags'] else 0
         self.skill_roll('challenge', rule['skills'][n % len(rule['skills'])], rule['dc'], who=who['id'], mode=mode)
 
@@ -150,7 +150,7 @@ class Story:
         ch = self.st['challenge']
         c = self.find(ch['id'], ch['context'])
         rule, context = c['challenge'], ch['context']
-        if 'rolls' in rule:                                   # traversata: ogni fallimento porta un mostro a bordo
+        if 'rolls' in rule:                                   # crossing: each failure brings a monster aboard
             if ch['ok'] + ch['ko'] < rule['rolls']: return self.challenge_step()
             fails = ch['ko']
             self.emit('challenge_ended', ok=not fails)
@@ -163,7 +163,7 @@ class Story:
         self.emit('challenge_ended', ok=won)
         self.outcome(c, won, context)
 
-    # ---- fine di visite e incontri --------------------------------------
+    # ---- end of visits and encounters -----------------------------------
     def resolve_encounter(self, enc_id):
         self.emit('flag_set', flag=f'done_{enc_id}')
         self.effects(self.encounter(enc_id).get('on_win', []))
@@ -176,7 +176,7 @@ class Story:
         else: self.arrive()
 
     def retreat(self, after):
-        """Sconfitta non letale: la visita si interrompe."""
+        """Non-lethal defeat: the visit is cut short."""
         if self.check_over(): return
         if after == 'night' or self.st['night']: self.dawn(short=after != 'night')
         elif self.st['actions'] <= 0: self.night()
@@ -195,7 +195,7 @@ class Story:
         elif self.st['actions'] <= 0: self.night()
 
     def short_rest(self):
-        """Riposo breve SRD tra un luogo e l'altro: Dadi Vita, Recuperare energie, Recupero arcano."""
+        """SRD short rest between places: Hit Dice, Second Wind, Arcane Recovery."""
         healed = []
         for c in [x for x in self.st['party'] if not x['dead'] and x['cur'] > 0]:
             die, con = c['hit_die'], c['con']
@@ -208,7 +208,7 @@ class Story:
                 healed.append(c['id'])
         self.emit('short_rest')
 
-    # ---- tempo ----------------------------------------------------------
+    # ---- time -----------------------------------------------------------
     def night(self):
         self.emit('night_started', day=self.st['day'])
         enc = self.script['night_encounters'].get(self.st['day'])
@@ -224,7 +224,7 @@ class Story:
         if self.check_over(): return
         if self.st['day'] >= self.data['adventure']['clock']['days']: return self.finalize()
         day = self.st['day'] + 1
-        self.emit('rested', short=short)                       # chi ha vegliato non recupera incantesimi
+        self.emit('rested', short=short)                       # those who stayed up recover no spells
         self.emit('day_advanced', day=day, actions=self.data['adventure']['clock']['day_actions'])
         for act in self.script['acts']:
             if day >= act['day'] and act['flag'] not in self.st['flags']:
@@ -232,7 +232,7 @@ class Story:
         self.progress()
 
     def progress(self):
-        """Passaggi d'atto e di livello."""
+        """Act and level transitions."""
         for act in self.script['acts']:
             if act['flag'] not in self.st['flags'] and rules.cond(act['when'], self.st):
                 self.emit('flag_set', flag=act['flag'])

@@ -1,7 +1,7 @@
-"""Lo stato e' la somma degli eventi. Solo apply() lo modifica; qui non si tirano dadi."""
+"""State is the sum of the events. Only apply() changes it; no dice are rolled here."""
 import copy
 
-# eventi informativi: non cambiano lo stato
+# informational events: they do not change the state
 NOTES = {'night_started', 'night_event', 'save_result', 'attack_missed', 'morale_broken',
          'spell_cast', 'alarm_raised', 'outcome', 'area', 'opportunity'}
 
@@ -175,7 +175,7 @@ def apply(data, st, ev):
             if c['dead']: continue
             if c.get('second_wind'): c['wind_left'] = min(c['second_wind'], c['wind_left'] + 1)
             if c.get('surge'): c['surge_left'] = c['surge']
-            if c['class'] == 'wizard' and c['recovery'] and c['slots_left'] < c['slots']:     # una volta al giorno
+            if c['class'] == 'wizard' and c['recovery'] and c['slots_left'] < c['slots']:     # once a day
                 c['slots_left'] = min(c['slots'], c['slots_left'] + (st['level'] + 1) // 2)
                 c['recovery'] = False
     elif t == 'campaign_created':
@@ -225,7 +225,7 @@ def apply(data, st, ev):
                 if k == 'second_wind': c['wind_left'] = v
                 if k == 'surge': c['surge_left'] = v
     elif t not in NOTES:
-        raise ValueError(f'evento sconosciuto: {t}')
+        raise ValueError(f'unknown event: {t}')
     return st
 
 def fold(data, header, events, start=None):
@@ -235,7 +235,7 @@ def fold(data, header, events, start=None):
     return st
 
 def player_view(st):
-    """Cio' che un client puo' vedere: niente statistiche, punti ferita o mosse dei nemici."""
+    """What a client may see: no enemy stats, hit points or moves."""
     v = copy.deepcopy(st)
     v.pop('stock'); v.pop('rumors')
     if v['fight']:

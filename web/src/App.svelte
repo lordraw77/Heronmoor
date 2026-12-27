@@ -7,10 +7,12 @@
   const TXT = {
     it: { new: 'Nuova partita', resume: 'Riprendi', diff: 'Difficoltà', who: 'Chi comandi?', all: 'Tutto il gruppo', one: 'Solo il mio personaggio', start: 'Comincia',
           roll: 'Tira il d20', journal: 'Diario', clues: 'Indizi', day: 'Giorno', act: 'Atto', act_left: 'azioni', trust: 'fiducia', move: 'movimento',
-          confirm: 'Tocca ancora per confermare', friends: 'Attenzione: colpisce anche gli alleati', menu: 'Menu', ok: 'Successo', ko: 'Fallimento', miss: 'mancato', tap: 'Tocca una casella per muoverti o un bersaglio', you: 'Tocca a', slots: 'slot', next: 'Continua', skip: 'Salta' },
+          confirm: 'Tocca ancora per confermare', friends: 'Attenzione: colpisce anche gli alleati', menu: 'Menu', ok: 'Successo', ko: 'Fallimento', miss: 'mancato', tap: 'Tocca una casella per muoverti o un bersaglio', you: 'Tocca a', slots: 'slot', next: 'Continua', skip: 'Salta',
+          icons: 'Icone', rules: 'Regole', free: 'Software libero', source: 'codice sorgente' },
     en: { new: 'New game', resume: 'Resume', diff: 'Difficulty', who: 'Who do you command?', all: 'The whole party', one: 'Only my character', start: 'Start',
           roll: 'Roll the d20', journal: 'Journal', clues: 'Clues', day: 'Day', act: 'Act', act_left: 'actions', trust: 'trust', move: 'movement',
-          confirm: 'Tap again to confirm', friends: 'Careful: allies are hit too', menu: 'Menu', ok: 'Success', ko: 'Failure', miss: 'miss', tap: 'Tap a square to move or a target', you: 'Turn:', slots: 'slots', next: 'Continue', skip: 'Skip' },
+          confirm: 'Tap again to confirm', friends: 'Careful: allies are hit too', menu: 'Menu', ok: 'Success', ko: 'Failure', miss: 'miss', tap: 'Tap a square to move or a target', you: 'Turn:', slots: 'slots', next: 'Continue', skip: 'Skip',
+          icons: 'Icons', rules: 'Rules', free: 'Free software', source: 'source code' },
   }
   const COLORS = { fire_bolt: '#ff8a2a', sacred_flame: '#ffe27a', guiding_bolt: '#fff1b0', magic_missile: '#c38bff', burning_hands: '#ff6a1f',
                    sleep: '#7fb2ff', cure_wounds: '#7ee08a', healing_word: '#7ee08a', bless: '#ffd766', shield: '#7fd4ff', web: '#e8e8e8', toll: '#b9a35a', death_glare: '#d14bd1' }
@@ -45,7 +47,7 @@
   function setLang(l) { lang = l; localStorage.setItem('lang', l); view ? open(view.id) : home() }
   home().then(() => { const id = localStorage.getItem('game'); if (id && id === meta.latest) open(id).catch(() => {}) })
 
-  // ---- comandi ------------------------------------------------------------
+  // ---- commands -----------------------------------------------------------
   let acts = $derived(view && !busy ? view.actions : [])
   let moves = $derived(acts.filter(a => a.cmd.type === 'move').map(a => a.cmd.to))
   const groupKey = c => [c.type, c.spell, c.item, c.ranged].filter(Boolean).join(':')
@@ -59,7 +61,7 @@
     }
     return [...out.values()]
   })
-  // l'azione gia' pronta: toccando un nemico si usa questa
+  // the readied action: tapping an enemy uses this one
   let group = $derived(bar.find(g => g.key === selected)
     || ['cast:fire_bolt', 'attack', 'attack:true', 'cast:sacred_flame'].map(k => (view?.actor === 'nyx' || !k.startsWith('cast:fire')) && bar.find(g => g.key === k)).find(Boolean))
   let targets = $derived(group ? group.list.map(a => a.cmd.target).filter(Boolean) : [])
@@ -106,7 +108,7 @@
     busy = false
   }
 
-  // ---- animazioni ----------------------------------------------------------
+  // ---- animations ----------------------------------------------------------
   const unit = id => board?.units.find(u => u.id === id)
   function add(list, item, ms) {
     item.key = ++key; fx[list].push(item)
@@ -164,7 +166,7 @@
       else if (e.type === 'died') { const u = unit(p.actor); if (u) { u.health = 'down'; float(u.id, '✝', '#fff') } await wait(500) }
       else if (e.type === 'encounter_ended') { banner = e.text; await wait(1100); banner = ''; board = null }
       else if (e.type === 'level_up') { banner = e.text; await wait(1200); banner = '' }
-      if (e.type === 'damage' || e.type === 'healed') {          // aggiorna l'anello della vita
+      if (e.type === 'damage' || e.type === 'healed') {          // update the health ring
         const u = unit(p.target)
         if (u && u.side === 'pc') { const c = view.party.find(c => c.id === u.id); if (c) { c.cur = Math.max(0, Math.min(c.max, c.cur + (e.type === 'damage' ? -p.amount : p.amount))); u.health = c.cur <= 0 ? 'down' : c.cur === c.max ? 'full' : c.cur <= c.max / 2 ? 'bloodied' : 'hurt' } }
         else if (u && e.type === 'damage' && p.amount && u.health === 'full') u.health = 'hurt'
@@ -199,7 +201,7 @@
         {/each}
       </div>
       <button class="big primary" onclick={start}>{T.start}</button>
-      <small>Icone: game-icons.net (CC BY 3.0). Regole: SRD 5.2.1 (CC BY 4.0). Software libero AGPL-3.0{#if meta.source}, <a href={meta.source} target="_blank" rel="noreferrer">codice sorgente</a>{/if}.</small>
+      <small>{T.icons}: game-icons.net (CC BY 3.0). {T.rules}: SRD 5.2.1 (CC BY 4.0). {T.free} AGPL-3.0{#if meta.source}, <a href={meta.source} target="_blank" rel="noreferrer">{T.source}</a>{/if}.</small>
     {/if}
   </main>
 {:else}

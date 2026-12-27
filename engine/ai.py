@@ -1,4 +1,4 @@
-"""La tattica dei compagni (e del giocatore simulato): sceglie uno dei comandi validi."""
+"""Tactics for companions (and the simulated player): picks one of the valid commands."""
 from . import grid, state as S
 from .spells import SPELLS
 
@@ -44,7 +44,7 @@ def choose(data, st, todo):
             if flame: return weakest(flame)
         else:
             cone = [a for a in spells if a['spell'] == 'burning_hands']
-            for a in cone:                                  # solo se prende due nemici e nessun amico
+            for a in cone:                                  # only if it catches two enemies and no friend
                 cells = set(grid.cone(f['grid'], here, f['pos'][a['target']], SPELLS['burning_hands']['cone']))
                 hit = sum(tuple(f['pos'][x['id']]) in cells for x in foes)
                 if hit >= 2 and not any(tuple(f['pos'][c['id']]) in cells for c in st['party'] if c['id'] != me['id'] and not c['dead']):
@@ -57,7 +57,7 @@ def choose(data, st, todo):
         return weakest(melee)
 
     if moves and not f['acted']:
-        if cls in ('fighter', 'rogue', 'cleric'):           # in mischia: raggiungi il nemico piu' debole possibile
+        if cls in ('fighter', 'rogue', 'cleric'):           # melee: reach the weakest enemy possible
             reach = [(x['cur'], p) for x in foes for p in moves if grid.adjacent(p, f['pos'][x['id']])]
             if reach and (cls != 'cleric' or not any(a['type'] == 'cast' and a['spell'] == 'sacred_flame' for a in todo if a.get('spell'))):
                 return {'type': 'move', 'to': list(min(reach)[1])}
@@ -66,7 +66,7 @@ def choose(data, st, todo):
                 best = min(moves, key=far)
                 if far(best) < far(here): return {'type': 'move', 'to': list(best)}
                 if pick(type='dash'): return pick(type='dash')
-        else:                                               # il mago si tiene a distanza ma a tiro
+        else:                                               # the wizard keeps away but within range
             best = min(moves, key=lambda p: (abs(far(p) - 5), far(p)))
             if abs(far(best) - 5) < abs(far(here) - 5) and far(here) > 12: return {'type': 'move', 'to': list(best)}
             if pick(type='dash') and far(here) > 12: return pick(type='dash')

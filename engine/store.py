@@ -1,4 +1,4 @@
-"""Registro degli eventi in SQLite: solo aggiunte, un comando = una transazione."""
+"""Event log in SQLite: append only, one command = one transaction."""
 import json, sqlite3, uuid
 from . import game, rules, state as S
 
@@ -9,8 +9,8 @@ create table if not exists events(campaign_id text, seq integer, type text, payl
   context_key text, created_at text default current_timestamp,
   primary key(campaign_id, seq), unique(campaign_id, context_key));
 create table if not exists snapshots(campaign_id text, seq integer, state text, primary key(campaign_id, seq));
-create trigger if not exists no_update before update on events begin select raise(abort, 'registro immutabile'); end;
-create trigger if not exists no_delete before delete on events begin select raise(abort, 'registro immutabile'); end;
+create trigger if not exists no_update before update on events begin select raise(abort, 'the log is immutable'); end;
+create trigger if not exists no_delete before delete on events begin select raise(abort, 'the log is immutable'); end;
 """
 
 class Store:
@@ -22,12 +22,12 @@ class Store:
         a = self.data['adventure']
         ids = [c['id'] for c in self.data['party']['characters']]
         if control not in ('all', 'one') or (control == 'one' and hero not in ids):
-            raise ValueError('controllo o personaggio non valido')
+            raise ValueError('invalid control or character')
         cid = uuid.uuid4().hex
         header = {'adventure': a['id'], 'version': a['version'], 'difficulty': difficulty,
                   'control': control, 'hero': hero if control == 'one' else None}
         script = self.data['script']
-        stock = {k: rng.choice(v) for k, v in script['stocking'].items()}     # fissato alla creazione
+        stock = {k: rng.choice(v) for k, v in script['stocking'].items()}     # fixed at creation
         rumors = rng.sample(script['rumors']['pool'], len(script['rumors']['pool']))
         first = {'seq': 1, 'type': 'campaign_created', 'payload': dict(header, stock=stock, rumors=rumors), 'visibility': 'all', 'key': None}
         with self.db:
@@ -51,7 +51,7 @@ class Store:
     def load(self, cid, snapshot=True):
         header = self.header(cid)
         if header['version'] != self.data['adventure']['version']:
-            raise ValueError("la partita è di un'altra versione dell'avventura")
+            raise ValueError('the game belongs to another adventure version')
         row = snapshot and self.db.execute(
             'select seq,state from snapshots where campaign_id=? order by seq desc limit 1', (cid,)).fetchone()
         seq, start = (row[0], json.loads(row[1])) if row else (0, None)
@@ -62,7 +62,7 @@ class Store:
                             [(cid, e['seq'], e['type'], json.dumps(e['payload']), e['visibility'], e['key']) for e in events])
 
     def execute(self, cid, command, rng=None):
-        """Applica un comando. Prima si salva, poi si restituisce: cio' che si vede e' gia' scritto."""
+        """Applies a command. Save first, then return: what you see is already written."""
         st = self.load(cid)
         new, events = game.handle(self.data, st, command, *([rng] if rng else []))
         try:
@@ -71,5 +71,5 @@ class Store:
                 if new['seq'] // SNAPSHOT_EVERY > st['seq'] // SNAPSHOT_EVERY:
                     self.db.execute('insert into snapshots values(?,?,?)', (cid, new['seq'], json.dumps(new)))
         except sqlite3.IntegrityError:
-            raise game.Rejected('stato superato: ricaricare')
+            raise game.Rejected('stale state: reload')
         return new, events

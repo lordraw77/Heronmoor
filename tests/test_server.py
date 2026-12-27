@@ -1,4 +1,4 @@
-"""Partite intere attraverso l'API, in italiano e in inglese."""
+"""Full games through the API, in Italian and English."""
 import pathlib, random, sys, tempfile, unittest
 ROOT = pathlib.Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT))
@@ -37,16 +37,16 @@ class Api(unittest.TestCase):
 
 class Access(unittest.TestCase):
     def setUp(self):
-        self.client = TestClient(server.build(':memory:', 'segreta'))
+        self.client = TestClient(server.build(':memory:', 'secret'))
 
     def test_without_or_wrong_password(self):
         for path in ('/api/meta', '/docs', '/'):
             self.assertEqual(self.client.get(path).status_code, 401)
-        for header in ('Basic x', 'Bearer segreta', 'Basic ' + 'dTpubw=='):
+        for header in ('Basic x', 'Bearer secret', 'Basic ' + 'dTpubw=='):
             self.assertEqual(self.client.get('/api/meta', headers={'authorization': header}).status_code, 401)
 
     def test_right_password_and_health(self):
-        self.assertEqual(self.client.get('/api/meta', auth=('chiunque', 'segreta')).status_code, 200)
+        self.assertEqual(self.client.get('/api/meta', auth=('anyone', 'secret')).status_code, 200)
         self.assertEqual(self.client.get('/healthz').status_code, 200)
 
 

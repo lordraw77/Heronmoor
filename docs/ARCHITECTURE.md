@@ -1,0 +1,21 @@
+# Architecture
+
+    browser (Svelte) --HTTP/JSON--> server.py (FastAPI) --> engine --> SQLite (events)
+                                                    \--> OpenAI-compatible model (optional)
+
+- **Command -> events.** `game.handle(data, state, command)` returns the new state and the events.
+- **State = fold of events**, with snapshots every 100. The log is never modified or deleted (SQL triggers).
+- **Concurrency.** Every command carries `seq`: if it is stale the answer is 409 and the client reloads.
+- **Visibility.** Events reserved for the game master never leave the API.
+- **Adventures.** A YAML folder with i18n texts; a game remembers the version it was created with.
+
+## API
+    GET  /api/meta
+    POST /api/games                    {difficulty, control, hero}
+    GET  /api/games/{id}
+    POST /api/games/{id}/command       {seq, command}
+    GET  /healthz                      no password
+
+## Departures from the initial design
+SQLite instead of PostgreSQL and Redis, no WebSocket, a single password instead of Keycloak:
+enough for a small instance. The online party (R10) needs accounts (OIDC) and real-time updates.

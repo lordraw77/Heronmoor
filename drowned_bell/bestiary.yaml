@@ -1,4 +1,4 @@
-# Statistiche e tratti dallo SRD 5.2.1 (CC BY 4.0). saves: modificatori ai tiri salvezza.
+# Stats and traits from SRD 5.2.1 (CC BY 4.0). saves: saving throw modifiers.
 note: Trascritto dallo SRD 5.2.1
 zombie: {it: Zombie, en: Zombie, type: undead, speed: 4, ac: 8, hp: 15, init: -2, saves: {str: 1, dex: -2, con: 3, wis: 0},
   attacks: {slam: {hit: 3, dmg: [[1d8+1, bludgeoning]]}}, traits: [undead_fortitude], immune: [poison], cond_immune: [poisoned]}

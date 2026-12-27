@@ -1,4 +1,4 @@
-"""Incantesimi di 1o livello e trucchetti (SRD 5.2.1). gittate in caselle."""
+"""Level 1 spells and cantrips (SRD 5.2.1). Ranges are in squares."""
 SPELLS = {
     'sacred_flame':  {'level': 0, 'range': 12, 'target': 'foe', 'save': 'dex', 'dmg': '1d8', 'type': 'radiant'},
     'fire_bolt':     {'level': 0, 'range': 24, 'target': 'foe', 'attack': True, 'dmg': '1d10', 'type': 'fire'},
