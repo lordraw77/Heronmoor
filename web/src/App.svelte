@@ -8,11 +8,11 @@
     it: { new: 'Nuova partita', resume: 'Riprendi', diff: 'Difficoltà', who: 'Chi comandi?', all: 'Tutto il gruppo', one: 'Solo il mio personaggio', start: 'Comincia',
           roll: 'Tira il d20', journal: 'Diario', clues: 'Indizi', day: 'Giorno', act: 'Atto', act_left: 'azioni', act_one: 'azione', trust: 'fiducia', move: 'movimento',
           confirm: 'Tocca ancora per confermare', friends: 'Attenzione: colpisce anche gli alleati', menu: 'Menu', ok: 'Successo', ko: 'Fallimento', miss: 'mancato', tap: 'Tocca una casella per muoverti o un bersaglio', you: 'Tocca a', slots: 'slot', next: 'Continua', skip: 'Salta',
-          icons: 'Icone', rules: 'Regole', free: 'Software libero', source: 'codice sorgente' },
+          name: 'Nome', customise: 'Tocca un personaggio per personalizzarlo', hp: 'PF', ac: 'CA', melee: 'Danni', ranged: 'A distanza', icons: 'Icone', rules: 'Regole', free: 'Software libero', source: 'codice sorgente' },
     en: { new: 'New game', resume: 'Resume', diff: 'Difficulty', who: 'Who do you command?', all: 'The whole party', one: 'Only my character', start: 'Start',
           roll: 'Roll the d20', journal: 'Journal', clues: 'Clues', day: 'Day', act: 'Act', act_left: 'actions', act_one: 'action', trust: 'trust', move: 'movement',
           confirm: 'Tap again to confirm', friends: 'Careful: allies are hit too', menu: 'Menu', ok: 'Success', ko: 'Failure', miss: 'miss', tap: 'Tap a square to move or a target', you: 'Turn:', slots: 'slots', next: 'Continue', skip: 'Skip',
-          icons: 'Icons', rules: 'Rules', free: 'Free software', source: 'source code' },
+          name: 'Name', customise: 'Tap a character to customise it', hp: 'HP', ac: 'AC', melee: 'Damage', ranged: 'Ranged', icons: 'Icons', rules: 'Rules', free: 'Free software', source: 'source code' },
   }
   const COLORS = { fire_bolt: '#ff8a2a', sacred_flame: '#ffe27a', guiding_bolt: '#fff1b0', magic_missile: '#c38bff', burning_hands: '#ff6a1f',
                    sleep: '#7fb2ff', cure_wounds: '#7ee08a', healing_word: '#7ee08a', bless: '#ffd766', shield: '#7fd4ff', web: '#e8e8e8', toll: '#b9a35a', death_glare: '#d14bd1' }
@@ -25,6 +25,7 @@
   let dice = $state(null), banner = $state(''), fast = $state(false), sheet = $state(false)
   let fx = $state({ shake: null, lunge: null, shots: [], rings: [], floats: [], areas: [] })
   let diff = $state('normal'), control = $state('all'), hero = $state('brenna')
+  let build = $state({})
   let key = 0
 
   const wait = ms => new Promise(r => setTimeout(r, fast ? ms / 3 : ms))
@@ -40,8 +41,24 @@
     view = r.view; board = r.view.fight; log = r.log; story = r.log.slice(-4)
     localStorage.setItem('game', id)
   }
+  const picked = (cid, step) => build[cid]?.[step.id] || step.options[0].id
+  const choice = (cid, key, value) => build[cid] = { ...build[cid], [key]: value }
+  let sheetStats = $derived.by(() => {
+    const base = meta?.party.find(h => h.id === hero)
+    if (!base) return null
+    const out = { ...base }
+    for (const step of meta.creation[hero] || []) {
+      const set = step.options.find(o => o.id === picked(hero, step)).set
+      Object.assign(out, set, set.ranged ? { ranged: set.ranged.dmg } : {})
+    }
+    return out
+  })
   async function start() {
-    const r = await api('games', { difficulty: diff, control, hero: control === 'one' ? hero : null })
+    const chosen = control === 'one' ? (build[hero] ? { [hero]: build[hero] } : {}) : build
+    error = ''
+    let r
+    try { r = await api('games', { difficulty: diff, control, hero: control === 'one' ? hero : null, build: chosen }) }
+    catch (e) { error = e.message; return }
     await open(r.id); story = [meta.premise]; log = [meta.premise]
   }
   function setLang(l) { lang = l; localStorage.setItem('lang', l); view ? open(view.id) : home() }
@@ -197,9 +214,25 @@
       <div class="row"><button class:on={control === 'all'} onclick={() => control = 'all'}>{T.all}</button><button class:on={control === 'one'} onclick={() => control = 'one'}>{T.one}</button></div>
       <div class="heroes">
         {#each meta.party as h}
-          <button class="hero {h.id}" class:on={control === 'all' || hero === h.id} disabled={control === 'all'} onclick={() => hero = h.id}><Icon name={h.id} size={44} /><span>{h.name}</span></button>
+          <button class="hero {h.id}" class:on={hero === h.id} onclick={() => hero = h.id}><Icon name={h.id} size={44} /><span>{build[h.id]?.name?.trim() || h.name}</span></button>
         {/each}
       </div>
+      <small>{T.customise}</small>
+      {#if sheetStats}
+        <div class="builder">
+          <label>{T.name}<input maxlength="20" placeholder={sheetStats.name} value={build[hero]?.name || ''} oninput={e => choice(hero, 'name', e.target.value)}></label>
+          {#each meta.creation[hero] || [] as step (hero + step.id)}
+            <fieldset>
+              <legend>{step.name}</legend>
+              {#each step.options as o (o.id)}
+                <button class:on={picked(hero, step) === o.id} aria-pressed={picked(hero, step) === o.id} onclick={() => choice(hero, step.id, o.id)}><b>{o.name}</b><small>{o.desc}</small></button>
+              {/each}
+            </fieldset>
+          {/each}
+          <p class="stats">{T.hp} {sheetStats.hp} · {T.ac} {sheetStats.ac} · {T.melee} {sheetStats.dmg}{#if sheetStats.ranged} · {T.ranged} {sheetStats.ranged}{/if}</p>
+        </div>
+      {/if}
+      {#if error}<p class="error">{error}</p>{/if}
       <button class="big primary" onclick={start}>{T.start}</button>
       <small>{T.icons}: game-icons.net (CC BY 3.0). {T.rules}: SRD 5.2.1 (CC BY 4.0). {T.free} AGPL-3.0{#if meta.source}, <a href={meta.source} target="_blank" rel="noreferrer">{T.source}</a>{/if}.</small>
     {/if}

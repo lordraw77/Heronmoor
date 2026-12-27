@@ -71,7 +71,8 @@ ERRORS = {'it': {
     'action not valid now': 'azione non valida ora',
     'game not found or from another version': "partita non trovata o di un'altra versione",
     'invalid difficulty': 'difficoltà non valida',
-    'invalid control or character': 'controllo o personaggio non valido'}}
+    'invalid control or character': 'controllo o personaggio non valido',
+    'invalid character choices': 'scelte del personaggio non valide'}}
 
 def error_text(message, lang): return ERRORS.get(lang, {}).get(message, message)
 

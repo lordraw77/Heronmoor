@@ -7,11 +7,13 @@
 - **State = fold of events**, with snapshots every 100. The log is never modified or deleted (SQL triggers).
 - **Concurrency.** Every command carries `seq`: if it is stale the answer is 409 and the client reloads.
 - **Visibility.** Events reserved for the game master never leave the API.
-- **Adventures.** A YAML folder with i18n texts; a game remembers the version it was created with.
+- **Adventures.** A YAML folder with i18n texts; a game remembers the version it was created with
+  and loads under any later version with the same major number.
+- **Character creation.** The choices are saved in the campaign header and applied to the package values.
 
 ## API
     GET  /api/meta
-    POST /api/games                    {difficulty, control, hero}
+    POST /api/games                    {difficulty, control, hero, build}
     GET  /api/games/{id}
     POST /api/games/{id}/command       {seq, command}
     GET  /healthz                      no password

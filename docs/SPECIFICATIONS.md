@@ -12,7 +12,7 @@ Status as of 25 December 2026. Replaces the "Development specifications" sheet (
 | Id | Requirement | Accepted when | Status |
 |---|---|---|---|
 | R01 | New campaign: adventure, difficulty, language | The campaign pins id and version | Done (one adventure only) |
-| R02 | Guided character creation | A newcomer finishes without typing numbers | To do (fixed party) |
+| R02 | Guided character creation | A newcomer finishes without typing numbers | Done: name, equipment and background (classes and party are fixed) |
 | R03 | Suggested actions and free text | Text becomes a command or a question | Actions only |
 | R04 | Player's roll | Resolves only once, even on double click | Done |
 | R05 | Hidden rolls | No response contains them | Done |

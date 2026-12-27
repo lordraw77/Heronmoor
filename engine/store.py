@@ -13,12 +13,33 @@ create trigger if not exists no_update before update on events begin select rais
 create trigger if not exists no_delete before delete on events begin select raise(abort, 'the log is immutable'); end;
 """
 
+NAME_LENGTH = 20
+
+def checked_build(party, build, only=None):
+    """Player input -> what gets saved in the header. Raises on anything not offered by the package."""
+    out, error = {}, ValueError('invalid character choices')
+    for cid, picks in (build or {}).items():
+        steps = party.get('creation', {}).get(cid)
+        if steps is None or (only and cid != only): raise error
+        kept = {}
+        for key, value in picks.items():
+            if key == 'name':
+                value = ' '.join(value.split())
+                if len(value) > NAME_LENGTH or not value.isprintable(): raise error
+                if not value: continue
+            elif value not in [o['id'] for o in steps.get(key, [])]: raise error
+            kept[key] = value
+        if kept: out[cid] = kept
+    return out
+
+def major(version): return version.split('.')[0]
+
 class Store:
     def __init__(self, path, data):
         self.db, self.data = sqlite3.connect(path, check_same_thread=False), data
         self.db.executescript(SCHEMA)
 
-    def create(self, difficulty, control='all', hero=None, rng=rules.SECRET):
+    def create(self, difficulty, control='all', hero=None, rng=rules.SECRET, build=None):
         a = self.data['adventure']
         ids = [c['id'] for c in self.data['party']['characters']]
         if control not in ('all', 'one') or (control == 'one' and hero not in ids):
@@ -26,6 +47,7 @@ class Store:
         cid = uuid.uuid4().hex
         header = {'adventure': a['id'], 'version': a['version'], 'difficulty': difficulty,
                   'control': control, 'hero': hero if control == 'one' else None}
+        header['build'] = checked_build(self.data['party'], build, header['hero'])
         script = self.data['script']
         stock = {k: rng.choice(v) for k, v in script['stocking'].items()}     # fixed at creation
         rumors = rng.sample(script['rumors']['pool'], len(script['rumors']['pool']))
@@ -50,7 +72,7 @@ class Store:
 
     def load(self, cid, snapshot=True):
         header = self.header(cid)
-        if header['version'] != self.data['adventure']['version']:
+        if major(header['version']) != major(self.data['adventure']['version']):     # minor versions only add
             raise ValueError('the game belongs to another adventure version')
         row = snapshot and self.db.execute(
             'select seq,state from snapshots where campaign_id=? order by seq desc limit 1', (cid,)).fetchone()

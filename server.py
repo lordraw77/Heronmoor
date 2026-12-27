@@ -16,6 +16,7 @@ class New(BaseModel):
     difficulty: str
     control: str = 'all'
     hero: str | None = None
+    build: dict[str, dict[str, str]] | None = None
 
 class Command(BaseModel):
     seq: int
@@ -34,6 +35,13 @@ def foe_unit(p, fid, kind, pos, foe=None):
 def pc_unit(p, c, pos):
     return {'id': c['id'], 'side': 'pc', 'kind': c['id'], 'name': c['name'], 'pos': pos, 'health': health(c), 'out': c['dead'],
             'conditions': [p.word(x['name']) for x in c['conditions'] if x['name'] != 'marked']}
+
+def creation(p):
+    """The guided creation steps, with texts in the player's language."""
+    return {cid: [{'id': step, 'name': p.t('build.' + step),
+                   'options': [{'id': o['id'], 'name': p.t('build.' + o['id']), 'desc': p.t(f"build.{o['id']}.desc"),
+                                'set': o.get('set', {})} for o in options]} for step, options in steps.items()]
+            for cid, steps in DATA['party'].get('creation', {}).items()}
 
 def view(store, cid, lang):
     st = store.load(cid)
@@ -129,13 +137,15 @@ def build(db, password=None):
         except ValueError: last = None
         return {'source': os.getenv('HERONMOOR_SOURCE_URL') or None, 'title': p.t('title'), 'premise': p.t('premise'), 'latest': last,
                 'difficulties': [{'id': x, 'name': p.u[x]} for x in LEVELS],
-                'party': [{'id': c['id'], 'name': c['name'], 'cls': c['class']} for c in DATA['party']['characters']]}
+                'creation': creation(p),
+                'party': [{'id': c['id'], 'name': c['name'], 'cls': c['class'], 'hp': c['hp'], 'ac': c['ac'], 'dmg': c['dmg'],
+                           'ranged': c.get('ranged', {}).get('dmg')} for c in DATA['party']['characters']]}
 
     @app.post('/api/games')
     async def new(body: New, lang: str = 'it'):
         lang = lang_ok(lang)
         if body.difficulty not in LEVELS: raise HTTPException(400, error_text('invalid difficulty', lang))
-        try: return {'id': store.create(body.difficulty, body.control, body.hero)}
+        try: return {'id': store.create(body.difficulty, body.control, body.hero, build=body.build)}
         except ValueError as e: raise HTTPException(400, error_text(str(e), lang))
 
     @app.get('/api/games/{cid}')

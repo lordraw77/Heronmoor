@@ -1,4 +1,4 @@
-import pathlib, random, sqlite3, sys, tempfile, unittest
+import json, pathlib, random, sqlite3, sys, tempfile, unittest
 ROOT = pathlib.Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT))
 from engine import rules, state as S
@@ -99,6 +99,40 @@ class Events(Base):
             if st['pending'] and st['pending']['kind'] != 'check': self.assertEqual(st['pending']['actor'], 'tamsin')
             st, _ev = self.store.execute(cid, rng.choice(actions(DATA, st)), rng)
         self.assertTrue(st['over'])
+
+class Creation(Base):
+    def test_defaults_are_the_package_values(self):
+        picks = {c: {k: v[0]['id'] for k, v in steps.items()} for c, steps in DATA['party']['creation'].items()}
+        a = self.store.load(self.store.create('normal', rng=random.Random(1)))
+        b = self.store.load(self.store.create('normal', rng=random.Random(1), build=picks))
+        self.assertEqual(a, b)
+
+    def test_choices_are_applied_and_survive_a_reload(self):
+        cid = self.store.create('normal', build={'brenna': {'name': '  Ada   Reed ', 'gear': 'greatsword'}})
+        c = S.pc(self.store.load(cid, snapshot=False), 'brenna')
+        self.assertEqual((c['name'], c['ac'], c['dmg'], c['hp']), ('Ada Reed', 15, '2d6+3', 12))
+
+    def test_bad_choices_are_rejected(self):
+        for build in ({'nobody': {}}, {'brenna': {'gear': 'staff'}}, {'brenna': {'ac': '30'}},
+                      {'brenna': {'name': 'x' * 21}}):
+            with self.assertRaises(ValueError): self.store.create('normal', build=build)
+        with self.assertRaises(ValueError): self.store.create('normal', 'one', 'nyx', build={'brenna': {'name': 'Ada'}})
+
+    def test_every_option_can_be_played(self):
+        for i in range(3):
+            build = {c: {k: v[i]['id'] for k, v in steps.items()} for c, steps in DATA['party']['creation'].items()}
+            cid = self.store.create('easy', rng=random.Random(i), build=build)
+            self.assertTrue(autoplay(self.store, cid, random.Random(i))['over'])
+
+    def test_older_minor_version_still_loads(self):
+        cid = self.store.create('normal')
+        for version, loads in (('1.3.0', True), ('0.9.0', False)):
+            header = dict(self.store.header(cid), version=version)
+            header.pop('build', None)
+            with self.store.db: self.store.db.execute('update campaigns set header=? where id=?', (json.dumps(header), cid))
+            if loads: self.assertEqual(S.pc(self.store.load(cid), 'brenna')['name'], 'Brenna')
+            else:
+                with self.assertRaises(ValueError): self.store.load(cid)
 
 class Rules(unittest.TestCase):
     def setUp(self):

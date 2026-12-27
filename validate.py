@@ -7,7 +7,8 @@ DIFF = ['easy', 'normal', 'hard', 'expert']
 BUDGET = {1: (50, 75, 100), 2: (100, 150, 200), 3: (150, 225, 400)}
 CAP = {'easy': 0, 'normal': 1, 'hard': 2, 'expert': 2}
 FILES = 'adventure npcs locations clues encounters monsters quests puzzles events items endings'.split()
-OPTIONAL = ['script', 'bestiary']
+OPTIONAL = ['script', 'bestiary', 'party']
+BUILDABLE = {'hp', 'ac', 'dex', 'hit', 'dmg', 'dtype', 'ranged', 'skills', 'strength', 'sneak'}
 
 def load(d):
     d = pathlib.Path(d)
@@ -121,6 +122,14 @@ def check(a):
             keys = [f"rumor.{r}" for r in sc['rumors']['pool']] + [f"end.{e['id']}.long" for e in a['endings']['endings']]
             for k in keys:
                 if k not in tab: err.append(f'[{lang}] missing text: {k}')
+    for cid, steps in a.get('party', {}).get('creation', {}).items():
+        for step, options in steps.items():
+            for o in options:
+                unknown = set(o.get('set', {})) - BUILDABLE
+                if unknown: err.append(f'{cid}.{o["id"]}: fields that cannot be set {sorted(unknown)}')
+                for lang, tab in a['i18n'].items():
+                    for k in (f'build.{step}', f"build.{o['id']}", f"build.{o['id']}.desc"):
+                        if k not in tab: err.append(f'[{lang}] missing text: {k}')
     return err, warn
 
 def compat(old, new):

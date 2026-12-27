@@ -9,7 +9,8 @@
 - [ ] Check the Italian names against the official SRD
 
 ## Game
-- [ ] Guided character creation (R02)
+- [x] Guided character creation (R02)
+- [ ] Measure the balance of the creation options with simulate.py
 - [ ] Model-driven Game Master: free text, dialogue, memory (R03, R09); choose the models
 - [ ] Accounts and online party (R10, R22)
 - [ ] Full PWA: service worker (today there is only the manifest)

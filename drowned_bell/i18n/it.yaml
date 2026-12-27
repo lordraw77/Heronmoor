@@ -255,3 +255,53 @@ end.silence.long: Il Campanaro è distrutto e nessuno ha capito l'avvertimento. 
   diga cede.
 end.too_late.long: La diga cede. Si salva chi riesce a correre.
 end.lost.long: Il gruppo è caduto. La campana continua a suonare.
+build.gear: Equipaggiamento
+build.background: Passato
+build.sword_shield: Spada e scudo
+build.sword_shield.desc: Un buon equilibrio tra colpire e difendersi.
+build.greatsword: Spadone
+build.greatsword.desc: Colpisce più forte, protegge meno.
+build.plate_shield: Armatura pesante
+build.plate_shield.desc: Difficile da colpire, fa meno male.
+build.soldier: Vita militare
+build.soldier.desc: Forza e resistenza alla fatica.
+build.hunter: Caccia
+build.hunter.desc: Seguire le tracce e muoversi in silenzio.
+build.sailor: Vita sul fiume
+build.sailor.desc: Occhio acuto, a proprio agio sull'acqua.
+build.sword_bow: Spada corta e arco
+build.sword_bow.desc: Se la cava da vicino e da lontano.
+build.rapier: Stocco e pugnali
+build.rapier.desc: Più forte in mischia, tiri corti.
+build.crossbow: Balestra
+build.crossbow.desc: Più forte a distanza, debole da vicino.
+build.burglar: Scasso
+build.burglar.desc: Passare dove non si dovrebbe, senza farsi sentire.
+build.investigator: Indagini
+build.investigator.desc: Trovare ciò che gli altri non vedono.
+build.lookout: Vedetta
+build.lookout.desc: Accorgersi per tempo dei pericoli.
+build.mace_shield: Mazza e scudo
+build.mace_shield.desc: Protetto quanto basta per curare in prima linea.
+build.warhammer: Martello da guerra
+build.warhammer.desc: Colpisce più forte, protegge meno.
+build.heavy_armor: Corazza e scudo
+build.heavy_armor.desc: Difficile da colpire, fa meno male.
+build.acolyte: Tempio
+build.acolyte.desc: Capire chi si ha davanti.
+build.preacher: Predicazione
+build.preacher.desc: Saper convincere una folla.
+build.pilgrim: Pellegrinaggio
+build.pilgrim.desc: Conoscere le strade e le paludi.
+build.staff: Bastone
+build.staff.desc: La dotazione classica del mago.
+build.amulet: Amuleto protettivo
+build.amulet.desc: Più difficile da colpire, meno punti ferita.
+build.thick_coat: Cappotto pesante
+build.thick_coat.desc: Più punti ferita, più facile da colpire.
+build.scholar: Studi
+build.scholar.desc: Leggere indizi, sigilli e registri.
+build.wanderer: Strada
+build.wanderer.desc: Cavarsela all'aperto.
+build.courtier: Corte
+build.courtier.desc: Saper parlare con chi comanda.

@@ -20,3 +20,42 @@ levels:
   rogue: {hp: 6, 3: {sneak: 2d6}}
   cleric: {hp: 7, 2: {slots: 3}, 3: {slots: 4}}
   wizard: {hp: 6, 2: {slots: 3}, 3: {slots: 4}}
+# Guided creation: the first option of each step is the default and changes nothing.
+# `set` replaces the listed fields of the character; ids and classes never change.
+creation:
+  brenna:
+    gear:
+    - {id: sword_shield}
+    - {id: greatsword, set: {ac: 15, dmg: 2d6+3}}
+    - {id: plate_shield, set: {ac: 18, dmg: 1d6+3}}
+    background:
+    - {id: soldier}
+    - {id: hunter, set: {skills: {athletics: 3, survival: 5, perception: 3, stealth: 3}}}
+    - {id: sailor, set: {skills: {athletics: 5, survival: 1, perception: 5, stealth: 1}}}
+  tamsin:
+    gear:
+    - {id: sword_bow}
+    - {id: rapier, set: {dmg: 1d8+3, ranged: {name: dagger, hit: 5, dmg: 1d4+3, dtype: piercing, range: 4}}}
+    - {id: crossbow, set: {dmg: 1d4+3, ranged: {name: light_crossbow, hit: 5, dmg: 1d8+3, dtype: piercing, range: 16}}}
+    background:
+    - {id: burglar}
+    - {id: investigator, set: {skills: {stealth: 5, investigation: 6, perception: 3}}}
+    - {id: lookout, set: {skills: {stealth: 5, investigation: 2, perception: 5, athletics: 2}}}
+  aldric:
+    gear:
+    - {id: mace_shield}
+    - {id: warhammer, set: {ac: 15, dmg: 1d8+2}}
+    - {id: heavy_armor, set: {ac: 18, dmg: 1d4+2}}
+    background:
+    - {id: acolyte}
+    - {id: preacher, set: {skills: {insight: 3, persuasion: 5, performance: 3}}}
+    - {id: pilgrim, set: {skills: {insight: 5, survival: 4, persuasion: 1}}}
+  nyx:
+    gear:
+    - {id: staff}
+    - {id: amulet, set: {ac: 14, hp: 7}}
+    - {id: thick_coat, set: {ac: 11, hp: 10}}
+    background:
+    - {id: scholar}
+    - {id: wanderer, set: {skills: {investigation: 3, insight: 1, survival: 4, perception: 2}}}
+    - {id: courtier, set: {skills: {investigation: 3, insight: 3, persuasion: 4}}}

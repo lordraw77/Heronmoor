@@ -1,6 +1,6 @@
 schema_version: 2
 id: drowned_bell
-version: 1.3.0
+version: 1.4.0
 world: ambermarch
 ruleset: srd-5.2.1
 levels:

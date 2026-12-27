@@ -9,13 +9,24 @@ def fresh_pc(c):
     return dict(copy.deepcopy(c), cur=c['hp'], max=c['hp'], fails=0, saves_ok=0, dead=False, conditions=[],
                 concentration=None, used_reaction=False, surge_left=0, dice_left=1, recovery=True, str_now=c['strength'], slots_left=c.get('slots', 0), wind_left=c.get('second_wind', 0))
 
+def characters(data, header):
+    """The party as built at campaign creation: package values plus the chosen options."""
+    out = []
+    for base in data['party']['characters']:
+        c, pick = dict(base), header.get('build', {}).get(base['id'], {})
+        for step, options in data['party'].get('creation', {}).get(c['id'], {}).items():
+            c.update(next((o for o in options if o['id'] == pick.get(step)), options[0]).get('set', {}))
+        c['name'] = pick.get('name', c['name'])
+        out.append(c)
+    return out
+
 def initial(data, header):
     a, diff = data['adventure'], header['difficulty']
     return {'seq': 0, 'difficulty': diff, 'control': header['control'], 'hero': header['hero'],
             'day': 1, 'actions': a['clock']['day_actions'], 'flags': [], 'clues': [], 'visited': [],
             'tracks': {k: v['start'] for k, v in a['tracks'].items()},
             'items': {k: v[diff] for k, v in data['items']['starting'].items()},
-            'party': [fresh_pc(c) for c in data['party']['characters']],
+            'party': [fresh_pc(c) for c in characters(data, header)],
             'level': 1, 'night': False, 'approach': None, 'challenge': None, 'used': [], 'stock': {},
             'rumors': [], 'rumor_day': 0,
             'phase': 'explore', 'place': None, 'pending': None, 'fight': None, 'actor': None, 'over': None}

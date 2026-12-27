@@ -256,3 +256,53 @@ end.silence.long: The Bellringer is destroyed and no one understood the warning.
   to ring, the dam gives way.
 end.too_late.long: The dam breaks. Those who can run survive.
 end.lost.long: The party has fallen. The bell keeps ringing.
+build.gear: Equipment
+build.background: Background
+build.sword_shield: Sword and shield
+build.sword_shield.desc: A good balance of offence and defence.
+build.greatsword: Greatsword
+build.greatsword.desc: Hits harder, protects less.
+build.plate_shield: Heavy armour
+build.plate_shield.desc: Hard to hit, deals less damage.
+build.soldier: Army life
+build.soldier.desc: Strength and stamina.
+build.hunter: Hunting
+build.hunter.desc: Following tracks and moving quietly.
+build.sailor: River life
+build.sailor.desc: Sharp eyes, at home on the water.
+build.sword_bow: Shortsword and bow
+build.sword_bow.desc: Fine both up close and far away.
+build.rapier: Rapier and daggers
+build.rapier.desc: Stronger in melee, short throws.
+build.crossbow: Crossbow
+build.crossbow.desc: Stronger at range, weak up close.
+build.burglar: Burglary
+build.burglar.desc: Getting where you should not, unheard.
+build.investigator: Investigation
+build.investigator.desc: Finding what others miss.
+build.lookout: Lookout
+build.lookout.desc: Noticing danger in time.
+build.mace_shield: Mace and shield
+build.mace_shield.desc: Protected enough to heal at the front.
+build.warhammer: Warhammer
+build.warhammer.desc: Hits harder, protects less.
+build.heavy_armor: Plate and shield
+build.heavy_armor.desc: Hard to hit, deals less damage.
+build.acolyte: Temple
+build.acolyte.desc: Reading the people in front of you.
+build.preacher: Preaching
+build.preacher.desc: Winning over a crowd.
+build.pilgrim: Pilgrimage
+build.pilgrim.desc: Knowing the roads and the marshes.
+build.staff: Staff
+build.staff.desc: The classic wizard kit.
+build.amulet: Warding amulet
+build.amulet.desc: Harder to hit, fewer hit points.
+build.thick_coat: Thick coat
+build.thick_coat.desc: More hit points, easier to hit.
+build.scholar: Scholarship
+build.scholar.desc: Reading clues, seals and registers.
+build.wanderer: The road
+build.wanderer.desc: Getting by outdoors.
+build.courtier: Court
+build.courtier.desc: Knowing how to talk to those in charge.
