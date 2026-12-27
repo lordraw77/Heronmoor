@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
 """Heronmoor in the browser.  python3 server.py  ->  http://localhost:8000"""
-import argparse, base64, os, pathlib, secrets
+import argparse, asyncio, base64, os, pathlib, secrets
 from fastapi import FastAPI, HTTPException, Response
+from fastapi.concurrency import run_in_threadpool
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
-from engine import game, rules, state as S
+from engine import game, llm, rules, state as S
 from engine.present import Presenter, error_text
 from engine.store import Store
 
 ROOT = pathlib.Path(__file__).parent
 DATA = rules.load(ROOT / 'drowned_bell')
 LEVELS = ['easy', 'normal', 'hard', 'expert']
+TEXT_LENGTH = 300
 
 class New(BaseModel):
     difficulty: str
@@ -21,6 +23,10 @@ class New(BaseModel):
 class Command(BaseModel):
     seq: int
     command: dict
+
+class Say(BaseModel):
+    text: str
+    npc: str | None = None
 
 def health(c):
     if c['cur'] <= 0: return 'down'
@@ -43,9 +49,37 @@ def creation(p):
                                 'set': o.get('set', {})} for o in options]} for step, options in steps.items()]
             for cid, steps in DATA['party'].get('creation', {}).items()}
 
+def present(store, cid, st, lang):
+    return Presenter(DATA, st, lang, store.narrations(cid, lang))
+
+def npcs_here(st):
+    """Characters met in a visited or current place, when there is time to talk."""
+    if st['phase'] not in ('explore', 'night', 'scene', 'who'): return []
+    places = set(st['visited']) | {st['place']}
+    return [n for n in DATA['npcs']['npcs'] if n.get('at') in places]
+
+def journal(store, cid, p, last=60):
+    out = []
+    for e in store.events(cid)[-last:]:
+        try: text = p.line(e) if e['type'] != 'queue' else None
+        except (KeyError, StopIteration, ValueError): text = None
+        if text: out.append(text)
+    return out
+
+def facts(p, st, npc=None):
+    """What the model is told. Only what the players already know: never secrets or the truth of the adventure."""
+    lines = []
+    if npc:
+        lines += [f"You are {npc['name']}, {p.t(npc['role'])}. What you want: {p.t(npc['goal'])}.",
+                  f"Your attitude: {npc['attitude']}. How much the village trusts the party: {st['tracks']['trust']} out of 5."]
+    if st['place']: lines.append(f"Place: {p.t('loc.' + st['place'])}.")
+    lines.append('The party: ' + ', '.join(f"{c['name']} ({c['class']}, {c['cur']}/{c['max']} HP)" for c in st['party']) + '.')
+    lines.append(f"Day {st['day']}. Clues found: " + ('; '.join(p.t('clue.' + c) for c in st['clues']) or 'none') + '.')
+    return '\n'.join(lines)
+
 def view(store, cid, lang):
     st = store.load(cid)
-    p = Presenter(DATA, st, lang)
+    p = present(store, cid, st, lang)
     fight = None
     if st['fight']:
         f = st['fight']
@@ -68,7 +102,8 @@ def view(store, cid, lang):
                    'slots': c.get('slots', 0), 'slots_left': c['slots_left'], 'dead': c['dead'],
                    'mine': st['control'] == 'all' or c['id'] == st['hero'],
                    'conditions': [p.word(x['name']) for x in c['conditions'] if x['name'] != 'marked']} for c in st['party']],
-        'actor': st['actor'], 'fight': fight,
+        'actor': st['actor'], 'fight': fight, 'model': llm.enabled(),
+        'npcs': [{'id': n['id'], 'name': n['name'], 'role': p.t(n['role'])} for n in npcs_here(st)],
         'pending': pend and {'id': pend['id'], 'actor': pend['actor'], 'mode': pend.get('mode', 0), 'kind': pend['kind']},
         'places': [{'id': l['id'], 'name': p.t('loc.' + l['id']), 'seen': l['id'] in st['visited']}
                    for l in DATA['locations']['locations'] if l['id'] in game.open_places(DATA, st)],
@@ -76,14 +111,15 @@ def view(store, cid, lang):
         'actions': [{'cmd': a, 'label': p.label(a)} for a in game.actions(DATA, st)],
     }
 
-def played(store, lang, cid, events):
+async def played(store, lang, cid, events):
     """Public events of a command, with their text and what is needed to animate them."""
-    p = Presenter(DATA, store.load(cid), lang)
-    out = []
+    p = present(store, cid, store.load(cid), lang)
+    out, by_seq = [], {}
     for e in events:
         if e['visibility'] != 'all' or e['type'] == 'queue': continue
         d = {'type': e['type'], 'payload': {k: v for k, v in e['payload'].items() if k not in ('then', 'hit_roll', 'stock', 'rumors')},
              'text': p.line(e)}
+        by_seq[e['seq']] = d
         if e['type'] == 'encounter_started':
             pl = e['payload']
             units = [pc_unit(p, dict(c, conditions=[], cur=max(1, c['cur'])), pl['pos'][c['id']])
@@ -96,6 +132,12 @@ def played(store, lang, cid, events):
             kind = f['target'].rsplit('_', 1)[0]
             d['unit'] = foe_unit(p, f"{kind}_{f['n']}", kind, f['pos'])
         out.append(d)
+    missing = {s: f for s, f in p.wanted.items() if s in by_seq and s not in p.narrations}
+    if llm.enabled() and missing:
+        texts = await asyncio.gather(*(run_in_threadpool(llm.narrate, f, lang) for f in missing.values()))
+        narrated = {s: t for s, t in zip(missing, texts) if t}
+        store.save_narrations(cid, lang, narrated)
+        for s, t in narrated.items(): by_seq[s]['text'] = t
     return out
 
 LOOPBACK = ('127.0.0.1', 'localhost', '::1')
@@ -152,13 +194,8 @@ def build(db, password=None):
     async def get(cid: str, lang: str = 'it'):
         lang = lang_ok(lang)
         check(cid, lang)
-        p = Presenter(DATA, store.load(cid), lang)
-        log = []
-        for e in store.events(cid)[-60:]:
-            try: text = p.line(e) if e['type'] != 'queue' else None
-            except (KeyError, StopIteration, ValueError): text = None
-            if text: log.append(text)
-        return {'view': view(store, cid, lang), 'log': log[-30:]}
+        p = present(store, cid, store.load(cid), lang)
+        return {'view': view(store, cid, lang), 'log': journal(store, cid, p)[-30:]}
 
     @app.post('/api/games/{cid}/command')
     async def command(cid: str, body: Command, lang: str = 'it'):
@@ -166,7 +203,35 @@ def build(db, password=None):
         check(cid, lang)
         try: _, events = store.execute(cid, dict(body.command, campaign_seq=body.seq))
         except game.Rejected as e: raise HTTPException(409, error_text(str(e), lang))
-        return {'events': played(store, lang, cid, events), 'view': view(store, cid, lang)}
+        return {'events': await played(store, lang, cid, events), 'view': view(store, cid, lang)}
+
+    @app.post('/api/games/{cid}/say')
+    async def say(cid: str, body: Say, lang: str = 'it'):
+        """Free text. Never changes the game: an action is only proposed, the player confirms it."""
+        lang = lang_ok(lang)
+        check(cid, lang)
+        def fail(code, message): raise HTTPException(code, error_text(message, lang))
+        if not llm.enabled(): fail(409, 'no model configured')
+        text = body.text.strip()
+        if not 0 < len(text) <= TEXT_LENGTH: fail(400, 'write between 1 and 300 characters')
+        st = store.load(cid)
+        p = present(store, cid, st, lang)
+        if body.npc:
+            npc = next((n for n in npcs_here(st) if n['id'] == body.npc), None)
+            if not npc: fail(409, 'nobody by that name is here')
+            reply = await run_in_threadpool(llm.speak, facts(p, st, npc), store.chat_history(cid, npc['id']), text, lang)
+            if not reply: fail(503, 'the model did not answer')
+            store.save_chat(cid, npc['id'], text, reply)
+            return {'reply': reply, 'speaker': npc['name']}
+        offered = [a for a in game.actions(DATA, st) if a['type'] not in ('move', 'roll', 'react')]
+        labels = [p.label(a) + (f" -> {p.name(a['target'])}" if a.get('target') else '') for a in offered]
+        picked = await run_in_threadpool(llm.interpret, text, labels) if offered else None
+        if picked is not None: return {'action': {'cmd': offered[picked], 'label': labels[picked]}}
+        context = facts(p, st) + f"\nRight now: {p.prompt()}\nPossible actions: {', '.join(labels) or 'none'}\nRecent events:\n" \
+            + '\n'.join(journal(store, cid, p)[-8:])
+        reply = await run_in_threadpool(llm.answer, context, text, lang)
+        if not reply: fail(503, 'the model did not answer')
+        return {'reply': reply, 'speaker': None}
 
     web = ROOT / 'web' / 'dist'
     if web.exists(): app.mount('/', StaticFiles(directory=web, html=True))

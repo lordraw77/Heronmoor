@@ -28,6 +28,10 @@ h1,h2,h3 { font-family:Fraunces,Georgia,serif; font-weight:600 }
 .builder legend { margin-bottom:4px; color:var(--gold) }
 .builder fieldset button { text-align:left; display:flex; flex-direction:column }
 .builder .stats { text-align:center; color:var(--dim) }
+.say { display:flex; flex-wrap:wrap; gap:6px }
+.say select, .say input { font:inherit; color:var(--ink); background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:7px 10px; min-width:0 }
+.say select { max-width:100% }
+.say input { flex:1 1 180px }
 small { color:var(--dim) }
 
 .game { height:100dvh; display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr) auto; grid-template-areas:"head" "party" "stage" "foot"; overflow:hidden }

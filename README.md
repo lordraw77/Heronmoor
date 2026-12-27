@@ -51,6 +51,9 @@ Commands and working rules are in [CLAUDE.md](CLAUDE.md).
 ## Narration with a model
 
 Any OpenAI-compatible endpoint (local or remote): `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`.
+With a model you also get a text box: write what you want to do (the game proposes the action, you confirm it),
+ask the game master a question, or talk to the characters you have met. The model never changes the game and is
+never told the secrets. Your text is sent to the endpoint you configure.
 It has not been tried with a real model yet.
 
 ## How to play

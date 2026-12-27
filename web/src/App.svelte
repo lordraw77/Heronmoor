@@ -8,11 +8,11 @@
     it: { new: 'Nuova partita', resume: 'Riprendi', diff: 'Difficoltà', who: 'Chi comandi?', all: 'Tutto il gruppo', one: 'Solo il mio personaggio', start: 'Comincia',
           roll: 'Tira il d20', journal: 'Diario', clues: 'Indizi', day: 'Giorno', act: 'Atto', act_left: 'azioni', act_one: 'azione', trust: 'fiducia', move: 'movimento',
           confirm: 'Tocca ancora per confermare', friends: 'Attenzione: colpisce anche gli alleati', menu: 'Menu', ok: 'Successo', ko: 'Fallimento', miss: 'mancato', tap: 'Tocca una casella per muoverti o un bersaglio', you: 'Tocca a', slots: 'slot', next: 'Continua', skip: 'Salta',
-          name: 'Nome', customise: 'Tocca un personaggio per personalizzarlo', hp: 'PF', ac: 'CA', melee: 'Danni', ranged: 'A distanza', icons: 'Icone', rules: 'Regole', free: 'Software libero', source: 'codice sorgente' },
+          name: 'Nome', customise: 'Tocca un personaggio per personalizzarlo', hp: 'PF', ac: 'CA', melee: 'Danni', ranged: 'A distanza', gm: 'Game Master', to: 'Parli con', say: 'Scrivi cosa fai, chiedi o dici…', send: 'Invia', you_say: 'Tu', doit: 'Fallo', thinking: 'Sto pensando…', icons: 'Icone', rules: 'Regole', free: 'Software libero', source: 'codice sorgente' },
     en: { new: 'New game', resume: 'Resume', diff: 'Difficulty', who: 'Who do you command?', all: 'The whole party', one: 'Only my character', start: 'Start',
           roll: 'Roll the d20', journal: 'Journal', clues: 'Clues', day: 'Day', act: 'Act', act_left: 'actions', act_one: 'action', trust: 'trust', move: 'movement',
           confirm: 'Tap again to confirm', friends: 'Careful: allies are hit too', menu: 'Menu', ok: 'Success', ko: 'Failure', miss: 'miss', tap: 'Tap a square to move or a target', you: 'Turn:', slots: 'slots', next: 'Continue', skip: 'Skip',
-          name: 'Name', customise: 'Tap a character to customise it', hp: 'HP', ac: 'AC', melee: 'Damage', ranged: 'Ranged', icons: 'Icons', rules: 'Rules', free: 'Free software', source: 'source code' },
+          name: 'Name', customise: 'Tap a character to customise it', hp: 'HP', ac: 'AC', melee: 'Damage', ranged: 'Ranged', gm: 'Game Master', to: 'Talking to', say: 'Write what you do, ask or say…', send: 'Send', you_say: 'You', doit: 'Do it', thinking: 'Thinking…', icons: 'Icons', rules: 'Rules', free: 'Free software', source: 'source code' },
   }
   const COLORS = { fire_bolt: '#ff8a2a', sacred_flame: '#ffe27a', guiding_bolt: '#fff1b0', magic_missile: '#c38bff', burning_hands: '#ff6a1f',
                    sleep: '#7fb2ff', cure_wounds: '#7ee08a', healing_word: '#7ee08a', bless: '#ffd766', shield: '#7fd4ff', web: '#e8e8e8', toll: '#b9a35a', death_glare: '#d14bd1' }
@@ -26,6 +26,7 @@
   let fx = $state({ shake: null, lunge: null, shots: [], rings: [], floats: [], areas: [] })
   let diff = $state('normal'), control = $state('all'), hero = $state('brenna')
   let build = $state({})
+  let words = $state(''), listener = $state(''), proposal = $state(null), thinking = $state(false)
   let key = 0
 
   const wait = ms => new Promise(r => setTimeout(r, fast ? ms / 3 : ms))
@@ -38,7 +39,7 @@
   async function home() { view = null; board = null; meta = await api('meta') }
   async function open(id) {
     const r = await api(`games/${id}`)
-    view = r.view; board = r.view.fight; log = r.log; story = r.log.slice(-4)
+    view = r.view; board = r.view.fight; log = r.log; story = r.log.slice(-4); proposal = null; listener = ''
     localStorage.setItem('game', id)
   }
   const picked = (cid, step) => build[cid]?.[step.id] || step.options[0].id
@@ -111,7 +112,7 @@
 
   async function send(cmd) {
     if (busy) return
-    busy = true; error = ''; selected = null; preview = []; pendingTarget = null; story = []
+    busy = true; error = ''; proposal = null; selected = null; preview = []; pendingTarget = null; story = []
     const rolling = cmd.type === 'roll' ? view.pending : null
     if (rolling) dice = { value: null, who: view.prompt }
     try {
@@ -123,6 +124,26 @@
       await open(view.id)
     }
     busy = false
+  }
+
+  // ---- free text ----------------------------------------------------------
+  let npc = $derived(view?.npcs.find(n => n.id === listener))
+  async function say() {
+    const text = words.trim()
+    if (!text || busy || thinking) return
+    const to = npc, game = view.id
+    thinking = true; error = ''; proposal = null
+    try {
+      const r = await api(`games/${game}/say`, { text, npc: to?.id || null })
+      if (view?.id !== game) return
+      words = ''
+      if (r.action) proposal = { ...r.action, seq: view.seq }
+      else {
+        const lines = [`${T.you_say}: ${text}`, `${r.speaker || T.gm}: ${r.reply}`]
+        lines.forEach(tell); story = lines
+      }
+    } catch (e) { error = e.message }
+    finally { thinking = false }
   }
 
   // ---- animations ----------------------------------------------------------
@@ -303,6 +324,21 @@
           </div>
         {:else}
           <div class="options">{#each options as a}<button onclick={() => send(a.cmd)}>{a.label}</button>{/each}</div>
+        {/if}
+        {#if proposal && proposal.seq === view.seq}
+          <button class="primary" onclick={() => send(proposal.cmd)}>{T.doit}: {proposal.label}</button>
+        {/if}
+        {#if view.model}
+          <form class="say" onsubmit={e => { e.preventDefault(); say() }}>
+            {#if view.npcs.length}
+              <select bind:value={listener} aria-label={T.to}>
+                <option value="">{T.gm}</option>
+                {#each view.npcs as n (n.id)}<option value={n.id}>{n.name} · {n.role}</option>{/each}
+              </select>
+            {/if}
+            <input bind:value={words} maxlength="300" placeholder={thinking ? T.thinking : T.say} disabled={thinking} aria-label={T.say}>
+            <button disabled={thinking || !words.trim()}>{T.send}</button>
+          </form>
         {/if}
       {/if}
     </footer>

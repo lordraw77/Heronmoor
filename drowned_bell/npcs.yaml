@@ -1,5 +1,7 @@
+# `at`: where the party can talk to them. `secret` is never sent to the model.
 npcs:
 - id: elowen
+  at: inn
   name: Elowen Thorne
   role: npc.elowen.role
   goal: npc.elowen.goal
@@ -12,30 +14,35 @@ npcs:
   secret: npc.finn.secret
   attitude: neutral
 - id: crane
+  at: town_hall
   name: Aldous Crane
   role: npc.crane.role
   goal: npc.crane.goal
   secret: npc.crane.secret
   attitude: neutral
 - id: maud
+  at: maud_hut
   name: Maud Fenwick
   role: npc.maud.role
   goal: npc.maud.goal
   secret: npc.maud.secret
   attitude: neutral
 - id: osric
+  at: chapel
   name: Father Osric
   role: npc.osric.role
   goal: npc.osric.goal
   secret: npc.osric.secret
   attitude: neutral
 - id: rook
+  at: rook_den
   name: Rook
   role: npc.rook.role
   goal: npc.rook.goal
   secret: npc.rook.secret
   attitude: neutral
 - id: hattie
+  at: mill
   name: Hattie Bell
   role: npc.hattie.role
   goal: npc.hattie.goal
@@ -48,6 +55,7 @@ npcs:
   secret: npc.bracken.secret
   attitude: neutral
 - id: ilse
+  at: town_hall
   name: Ilse Marrow
   role: npc.ilse.role
   goal: npc.ilse.goal
@@ -60,42 +68,49 @@ npcs:
   secret: npc.percival.secret
   attitude: neutral
 - id: agnes
+  at: graveyard
   name: Agnes Crowe
   role: npc.agnes.role
   goal: npc.agnes.goal
   secret: npc.agnes.secret
   attitude: neutral
 - id: pip
+  at: mill
   name: Pip
   role: npc.pip.role
   goal: npc.pip.goal
   secret: npc.pip.secret
   attitude: neutral
 - id: jonas
+  at: dam
   name: Jonas Reed
   role: npc.jonas.role
   goal: npc.jonas.goal
   secret: npc.jonas.secret
   attitude: neutral
 - id: wynn
+  at: chapel
   name: Sister Wynn
   role: npc.wynn.role
   goal: npc.wynn.goal
   secret: npc.wynn.secret
   attitude: neutral
 - id: garrick
+  at: inn
   name: Garrick Vale
   role: npc.garrick.role
   goal: npc.garrick.goal
   secret: npc.garrick.secret
   attitude: neutral
 - id: lydia
+  at: inn
   name: Lydia Crane
   role: npc.lydia.role
   goal: npc.lydia.goal
   secret: npc.lydia.secret
   attitude: neutral
 - id: corin
+  at: inn
   name: Corin Ashby
   role: npc.corin.role
   goal: npc.corin.goal

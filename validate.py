@@ -48,6 +48,8 @@ def check(a):
         for e in l['encounters']: ref('encounter', e, l['id'])
         for c in l['clues']: ref('clue', c, l['id'])
     for q in a['quests']['quests']: ref('npc', q['giver'], q['id'])
+    for n in a['npcs']['npcs']:
+        if 'at' in n: ref('location', n['at'], n['id'])
     used_flags, set_flags = set(), {'bellringer_destroyed', 'garrick_exposed', 'sallow_deal'}  # set by the engine or during play
     set_flags |= {f'won_{e}' for e in I['encounter']}
     set_flags |= {f'done_{e}' for e in I['encounter']}

@@ -9,6 +9,8 @@ create table if not exists events(campaign_id text, seq integer, type text, payl
   context_key text, created_at text default current_timestamp,
   primary key(campaign_id, seq), unique(campaign_id, context_key));
 create table if not exists snapshots(campaign_id text, seq integer, state text, primary key(campaign_id, seq));
+create table if not exists narrations(campaign_id text, seq integer, lang text, text text, primary key(campaign_id, seq, lang));
+create table if not exists chats(campaign_id text, npc text, question text, answer text);
 create trigger if not exists no_update before update on events begin select raise(abort, 'the log is immutable'); end;
 create trigger if not exists no_delete before delete on events begin select raise(abort, 'the log is immutable'); end;
 """
@@ -56,6 +58,21 @@ class Store:
             self.db.execute('insert into campaigns values(?,?)', (cid, json.dumps(header)))
             self._append(cid, [first])
         return cid
+
+    def narrations(self, cid, lang):
+        return dict(self.db.execute('select seq,text from narrations where campaign_id=? and lang=?', (cid, lang)))
+
+    def save_narrations(self, cid, lang, texts):
+        with self.db:
+            self.db.executemany('insert or ignore into narrations values(?,?,?,?)', [(cid, s, lang, t) for s, t in texts.items()])
+
+    def chat_history(self, cid, npc, limit=6):
+        rows = self.db.execute('select question,answer from chats where campaign_id=? and npc=? order by rowid desc limit ?',
+                               (cid, npc, limit)).fetchall()
+        return rows[::-1]
+
+    def save_chat(self, cid, npc, question, answer):
+        with self.db: self.db.execute('insert into chats values(?,?,?,?)', (cid, npc, question, answer))
 
     def latest(self):
         row = self.db.execute('select id from campaigns order by rowid desc limit 1').fetchone()

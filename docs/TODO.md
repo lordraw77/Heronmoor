@@ -11,7 +11,9 @@
 ## Game
 - [x] Guided character creation (R02)
 - [ ] Measure the balance of the creation options with simulate.py
-- [ ] Model-driven Game Master: free text, dialogue, memory (R03, R09); choose the models
+- [x] Model-driven Game Master: free text, dialogue, memory (R03, R09)
+- [ ] Try it with a real model, choose the models, tune the prompts
+- [ ] Keep conversations in the journal after a reload
 - [ ] Accounts and online party (R10, R22)
 - [ ] Full PWA: service worker (today there is only the manifest)
 - [ ] Try on real phones and tablets

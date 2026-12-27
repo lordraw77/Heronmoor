@@ -6,6 +6,8 @@
 - **Command -> events.** `game.handle(data, state, command)` returns the new state and the events.
 - **State = fold of events**, with snapshots every 100. The log is never modified or deleted (SQL triggers).
 - **Concurrency.** Every command carries `seq`: if it is stale the answer is 409 and the client reloads.
+- **Model.** It narrates (cached per event and language), proposes an action from free text and voices characters.
+  It only receives what the players already know. Narrations and conversations are kept outside the event log.
 - **Visibility.** Events reserved for the game master never leave the API.
 - **Adventures.** A YAML folder with i18n texts; a game remembers the version it was created with
   and loads under any later version with the same major number.
@@ -16,6 +18,7 @@
     POST /api/games                    {difficulty, control, hero, build}
     GET  /api/games/{id}
     POST /api/games/{id}/command       {seq, command}
+    POST /api/games/{id}/say           {text, npc}   only with a model; never changes the game
     GET  /healthz                      no password
 
 ## Departures from the initial design

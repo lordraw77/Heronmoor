@@ -1,5 +1,6 @@
 """Full games through the API, in Italian and English."""
 import pathlib, random, sys, tempfile, unittest
+from unittest import mock
 ROOT = pathlib.Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT))
 from fastapi.testclient import TestClient
@@ -33,6 +34,72 @@ class Api(unittest.TestCase):
             cid = api.post('/api/games', json={'difficulty': 'normal'}).json()['id']
             r = api.post(f'/api/games/{cid}/command', json={'seq': 0, 'command': {'type': 'visit', 'place': 'pier'}})
             self.assertEqual(r.status_code, 409)
+
+
+class Model(unittest.TestCase):
+    """A fake model: records what it is told and answers what the test wants."""
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.api = TestClient(server.build(str(pathlib.Path(self.tmp.name) / 'p.db')))
+        self.calls, self.reply = [], 'hello'
+        def chat(system, user, history=()):
+            self.calls.append((system, user, list(history)))
+            return self.reply
+        self.patches = [mock.patch.object(server.llm, 'chat', chat), mock.patch.object(server.llm, 'enabled', lambda: True)]
+        for p in self.patches: p.start()
+        self.cid = self.api.post('/api/games', json={'difficulty': 'normal'}).json()['id']
+
+    def tearDown(self):
+        for p in self.patches: p.stop()
+        self.tmp.cleanup()
+
+    def get(self): return self.api.get(f'/api/games/{self.cid}?lang=en').json()
+
+    def say(self, text, npc=None):
+        return self.api.post(f'/api/games/{self.cid}/say?lang=en', json={'text': text, 'npc': npc})
+
+    def visit_inn(self):
+        v = self.get()['view']
+        return self.api.post(f'/api/games/{self.cid}/command?lang=en',
+                             json={'seq': v['seq'], 'command': {'type': 'visit', 'place': 'inn'}}).json()
+
+    def test_npcs_remember_and_never_get_secrets(self):
+        self.assertEqual(self.say('hi', 'elowen').status_code, 409)          # not met yet
+        self.assertIn('elowen', [n['id'] for n in self.visit_inn()['view']['npcs']])
+        self.say('Where is your brother?', 'elowen')
+        self.assertEqual(self.say('And then?', 'elowen').json()['speaker'], 'Elowen Thorne')
+        system, user, history = self.calls[-1]
+        self.assertEqual(history[0]['content'], 'Where is your brother?')
+        told = ' '.join(s for s, _, _ in self.calls)
+        english = server.DATA['i18n']['en']
+        for hidden in [english['truth']] + [english[n['secret']] for n in server.DATA['npcs']['npcs']]:
+            self.assertNotIn(hidden, told)
+
+    def test_free_text_proposes_but_does_not_act(self):
+        before = self.get()['view']
+        self.reply = '1'
+        action = self.say('let us go').json()['action']
+        self.assertIn(action['cmd'], [a['cmd'] for a in before['actions']])
+        self.reply = '0'
+        self.assertEqual(self.say('what is this place?').json()['reply'], '0')
+        self.assertEqual(self.get()['view']['seq'], before['seq'])
+
+    def test_narration_is_asked_once(self):
+        self.reply = 'A narrated line.'
+        self.visit_inn()
+        asked = len(self.calls)
+        first, second = self.get()['log'], self.get()['log']
+        self.assertEqual((first, len(self.calls)), (second, asked))
+
+    def test_model_failure_and_long_text(self):
+        self.assertEqual(self.say('x' * 301).status_code, 400)
+        self.reply = None
+        self.assertEqual(self.say('hello?').status_code, 503)
+
+    def test_without_a_model(self):
+        with mock.patch.object(server.llm, 'enabled', lambda: False):
+            self.assertFalse(self.get()['view']['model'])
+            self.assertEqual(self.say('hi').status_code, 409)
 
 
 class Access(unittest.TestCase):

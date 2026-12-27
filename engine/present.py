@@ -1,5 +1,5 @@
 """Player-facing text: journal, command labels, current prompt, errors."""
-from . import llm, state as S
+from . import state as S
 
 UI = {
  'it': dict(day='Giorno', actions='azioni', where='Dove andate?', press='premi Invio per tirare il d20', hit='colpito', miss='mancato',
@@ -72,13 +72,18 @@ ERRORS = {'it': {
     'game not found or from another version': "partita non trovata o di un'altra versione",
     'invalid difficulty': 'difficoltà non valida',
     'invalid control or character': 'controllo o personaggio non valido',
-    'invalid character choices': 'scelte del personaggio non valide'}}
+    'invalid character choices': 'scelte del personaggio non valide',
+    'no model configured': 'nessun modello configurato',
+    'the model did not answer': 'il modello non ha risposto',
+    'nobody by that name is here': 'qui non c\'è nessuno con quel nome',
+    'write between 1 and 300 characters': 'scrivi tra 1 e 300 caratteri'}}
 
 def error_text(message, lang): return ERRORS.get(lang, {}).get(message, message)
 
 class Presenter:
-    def __init__(self, data, st, lang):
+    def __init__(self, data, st, lang, narrations=None):
         self.data, self.st, self.lang = data, st, lang
+        self.narrations, self.wanted, self.seq = narrations or {}, {}, None
         self.u = dict(UI[lang], **EXTRA[lang])
 
     def t(self, key): return self.data['i18n'][self.lang][key]
@@ -91,11 +96,15 @@ class Presenter:
         kind, n = cid.rsplit('_', 1)
         return f"{self.data['bestiary'][kind][self.lang]} {n}"
 
-    def say(self, facts): return llm.narrate(facts, self.lang) or facts
+    def say(self, facts):
+        """Narrated text if already there; otherwise the plain facts, noted down as narratable."""
+        self.wanted[self.seq] = facts
+        return self.narrations.get(self.seq, facts)
 
     def line(self, ev):
         """Journal text for a public event; None if there is nothing to say."""
         u, t, p = self.u, ev['type'], ev['payload']
+        self.seq = ev['seq']
         if t == 'action_taken' and p.get('place'): return f"— {self.t('loc.' + p['place'])} —"
         if t == 'encounter_started':
             count = {}

@@ -13,13 +13,13 @@ Status as of 25 December 2026. Replaces the "Development specifications" sheet (
 |---|---|---|---|
 | R01 | New campaign: adventure, difficulty, language | The campaign pins id and version | Done (one adventure only) |
 | R02 | Guided character creation | A newcomer finishes without typing numbers | Done: name, equipment and background (classes and party are fixed) |
-| R03 | Suggested actions and free text | Text becomes a command or a question | Actions only |
+| R03 | Suggested actions and free text | Text becomes a command or a question | Done with a model, to be tried with a real one |
 | R04 | Player's roll | Resolves only once, even on double click | Done |
 | R05 | Hidden rolls | No response contains them | Done |
 | R06 | 5e (2024) combat | Initiative, criticals, death saves, conditions, spells of the 4 classes | Done |
 | R07 | Difficulty | Changes encounters, tactics, aids and supplies | Done |
 | R08 | Exploration | Days, actions, places, clues, trust, quests, puzzles, endings | Done |
-| R09 | NPCs | Attitude, goal, secret; reveal only what is allowed | Partial (no free dialogue) |
+| R09 | NPCs | Attitude, goal, secret; reveal only what is allowed | Free dialogue with a model; dialogue has no game effects |
 | R10 | Online party | Ordered turns; an absent player becomes a companion | To do |
 | R11 | Final actions | Reloading brings nothing back | Done |
 | R12 | Languages | No missing text in IT and EN | Done |
