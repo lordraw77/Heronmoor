@@ -14,7 +14,9 @@
 - [x] Model-driven Game Master: free text, dialogue, memory (R03, R09)
 - [ ] Try it with a real model, choose the models, tune the prompts
 - [ ] Keep conversations in the journal after a reload
-- [ ] Accounts and online party (R10, R22)
+- [x] Accounts: local and OpenID Connect (R22)
+- [ ] Try single sign-on with a real provider
+- [ ] Online party: seats, turns, companions for absent players (R10)
 - [ ] Full PWA: service worker (today there is only the manifest)
 - [ ] Try on real phones and tablets
 - [ ] Target length of an evening session

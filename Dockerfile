@@ -9,7 +9,7 @@ FROM python:3.12-slim
 WORKDIR /app
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
-COPY server.py LICENSE NOTICE.md ./
+COPY server.py accounts.py LICENSE NOTICE.md ./
 COPY engine/ engine/
 COPY drowned_bell/ drowned_bell/
 COPY scripts/ scripts/

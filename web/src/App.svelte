@@ -2,23 +2,26 @@
   import Board from './Board.svelte'
   import Village from './Village.svelte'
   import Icon from './Icon.svelte'
+  import Login from './Login.svelte'
   import { cone, dist } from './grid.js'
 
   const TXT = {
     it: { new: 'Nuova partita', resume: 'Riprendi', diff: 'Difficoltà', who: 'Chi comandi?', all: 'Tutto il gruppo', one: 'Solo il mio personaggio', start: 'Comincia',
           roll: 'Tira il d20', journal: 'Diario', clues: 'Indizi', day: 'Giorno', act: 'Atto', act_left: 'azioni', act_one: 'azione', trust: 'fiducia', move: 'movimento',
           confirm: 'Tocca ancora per confermare', friends: 'Attenzione: colpisce anche gli alleati', menu: 'Menu', ok: 'Successo', ko: 'Fallimento', miss: 'mancato', tap: 'Tocca una casella per muoverti o un bersaglio', you: 'Tocca a', slots: 'slot', next: 'Continua', skip: 'Salta',
-          name: 'Nome', customise: 'Tocca un personaggio per personalizzarlo', hp: 'PF', ac: 'CA', melee: 'Danni', ranged: 'A distanza', gm: 'Game Master', to: 'Parli con', say: 'Scrivi cosa fai, chiedi o dici…', send: 'Invia', you_say: 'Tu', doit: 'Fallo', thinking: 'Sto pensando…', icons: 'Icone', rules: 'Regole', free: 'Software libero', source: 'codice sorgente' },
+          name: 'Nome', customise: 'Tocca un personaggio per personalizzarlo', hp: 'PF', ac: 'CA', melee: 'Danni', ranged: 'A distanza', gm: 'Game Master', to: 'Parli con', say: 'Scrivi cosa fai, chiedi o dici…', send: 'Invia', you_say: 'Tu', doit: 'Fallo', thinking: 'Sto pensando…', logout: 'Esci', icons: 'Icone', rules: 'Regole', free: 'Software libero', source: 'codice sorgente' },
     en: { new: 'New game', resume: 'Resume', diff: 'Difficulty', who: 'Who do you command?', all: 'The whole party', one: 'Only my character', start: 'Start',
           roll: 'Roll the d20', journal: 'Journal', clues: 'Clues', day: 'Day', act: 'Act', act_left: 'actions', act_one: 'action', trust: 'trust', move: 'movement',
           confirm: 'Tap again to confirm', friends: 'Careful: allies are hit too', menu: 'Menu', ok: 'Success', ko: 'Failure', miss: 'miss', tap: 'Tap a square to move or a target', you: 'Turn:', slots: 'slots', next: 'Continue', skip: 'Skip',
-          name: 'Name', customise: 'Tap a character to customise it', hp: 'HP', ac: 'AC', melee: 'Damage', ranged: 'Ranged', gm: 'Game Master', to: 'Talking to', say: 'Write what you do, ask or say…', send: 'Send', you_say: 'You', doit: 'Do it', thinking: 'Thinking…', icons: 'Icons', rules: 'Rules', free: 'Free software', source: 'source code' },
+          name: 'Name', customise: 'Tap a character to customise it', hp: 'HP', ac: 'AC', melee: 'Damage', ranged: 'Ranged', gm: 'Game Master', to: 'Talking to', say: 'Write what you do, ask or say…', send: 'Send', you_say: 'You', doit: 'Do it', thinking: 'Thinking…', logout: 'Sign out', icons: 'Icons', rules: 'Rules', free: 'Free software', source: 'source code' },
   }
   const COLORS = { fire_bolt: '#ff8a2a', sacred_flame: '#ffe27a', guiding_bolt: '#fff1b0', magic_missile: '#c38bff', burning_hands: '#ff6a1f',
                    sleep: '#7fb2ff', cure_wounds: '#7ee08a', healing_word: '#7ee08a', bless: '#ffd766', shield: '#7fd4ff', web: '#e8e8e8', toll: '#b9a35a', death_glare: '#d14bd1' }
 
   let lang = $state(localStorage.getItem('lang') || 'it')
   let T = $derived(TXT[lang])
+  const loginFailed = new URLSearchParams(location.search).get('login') === 'failed'
+  let me = $state(null)
   let meta = $state(null), view = $state(null), board = $state(null)
   let log = $state([]), story = $state([]), busy = $state(false), error = $state('')
   let selected = $state(null), preview = $state([]), pendingTarget = $state(null)
@@ -33,10 +36,17 @@
   async function api(path, body) {
     const sep = path.includes('?') ? '&' : '?'
     const res = await fetch(`/api/${path}${sep}lang=${lang}`, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : undefined)
+    if (res.status === 401 && me?.accounts && !path.startsWith('auth/')) { me.user = null; view = null; meta = null }
     if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || res.statusText)
     return res.json()
   }
-  async function home() { view = null; board = null; meta = await api('meta') }
+  async function home() {
+    view = null; board = null
+    me = await api('me')
+    meta = me.accounts && !me.user ? null : await api('meta')
+  }
+  async function signIn(action, body) { await api(`auth/${action}`, body); history.replaceState(null, '', '/'); await home() }
+  async function signOut() { await api('auth/logout', {}); localStorage.removeItem('game'); await home() }
   async function open(id) {
     const r = await api(`games/${id}`)
     view = r.view; board = r.view.fight; log = r.log; story = r.log.slice(-4); proposal = null; listener = ''
@@ -63,7 +73,7 @@
     await open(r.id); story = [meta.premise]; log = [meta.premise]
   }
   function setLang(l) { lang = l; localStorage.setItem('lang', l); view ? open(view.id) : home() }
-  home().then(() => { const id = localStorage.getItem('game'); if (id && id === meta.latest) open(id).catch(() => {}) })
+  home().then(() => { const id = localStorage.getItem('game'); if (id && id === meta?.latest) open(id).catch(() => {}) })
 
   // ---- commands -----------------------------------------------------------
   let acts = $derived(view && !busy ? view.actions : [])
@@ -223,7 +233,10 @@
 
 {#if !view}
   <main class="home">
-    {#if meta}
+    {#if me?.accounts && !me.user}
+      <Login {me} {lang} failed={loginFailed} {setLang} submit={signIn} />
+    {:else if meta}
+      {#if me?.user}<div class="row"><small>{me.user}</small><button onclick={signOut}>{T.logout}</button></div>{/if}
       <img class="logo" src="/logo.svg" alt="Heronmoor">
       <h1>{meta.title}</h1>
       <p class="premise">{meta.premise}</p>

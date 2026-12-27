@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Heronmoor in the browser.  python3 server.py  ->  http://localhost:8000"""
 import argparse, asyncio, base64, os, pathlib, secrets
-from fastapi import FastAPI, HTTPException, Response
+from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.responses import RedirectResponse
 from fastapi.concurrency import run_in_threadpool
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+import accounts
 from engine import game, llm, rules, state as S
 from engine.present import Presenter, error_text
 from engine.store import Store
@@ -13,6 +15,7 @@ ROOT = pathlib.Path(__file__).parent
 DATA = rules.load(ROOT / 'drowned_bell')
 LEVELS = ['easy', 'normal', 'hard', 'expert']
 TEXT_LENGTH = 300
+SESSION, STATE = 'hm_session', 'hm_state'
 
 class New(BaseModel):
     difficulty: str
@@ -23,6 +26,11 @@ class New(BaseModel):
 class Command(BaseModel):
     seq: int
     command: dict
+
+class Login(BaseModel):
+    name: str
+    password: str
+    code: str = ''
 
 class Say(BaseModel):
     text: str
@@ -150,9 +158,10 @@ def authorized(header, password):
     except (ValueError, IndexError): return False
     return kind.lower() == 'basic' and secrets.compare_digest(given.encode(), password.encode())
 
-def build(db, password=None):
-    app = FastAPI(title='Heronmoor')
-    if password:
+def build(db, password=None, auth=None):
+    """auth: the settings from accounts.config. Without them a single shared password protects everything."""
+    app = FastAPI(title='Heronmoor', **({'docs_url': None, 'redoc_url': None, 'openapi_url': None} if auth else {}))
+    if password and not auth:
         @app.middleware('http')
         async def gate(request, call_next):
             if request.url.path == '/healthz' or authorized(request.headers.get('authorization', ''), password):
@@ -162,18 +171,90 @@ def build(db, password=None):
     @app.get('/healthz')
     async def healthz(): return {'ok': True}
     store = Store(db, DATA)
+    users = accounts.Accounts(store.db, auth) if auth else None
+
+    def signed_in(request, lang):
+        """The user's id; None when there are no accounts."""
+        if not users: return None
+        user = users.user(request.cookies.get(SESSION))
+        if not user: raise HTTPException(401, error_text('sign in first', lang))
+        return user[0]
+
+    def secure(request): return auth['public_url'].startswith('https') or request.url.scheme == 'https'
+
+    def open_session(request, response, uid):
+        response.set_cookie(SESSION, users.start_session(uid), max_age=accounts.SESSION_DAYS * 86400,
+                            httponly=True, samesite='lax', secure=secure(request))
+
+    def address(request): return request.client.host if request.client else ''
+
+    def refuse(e, lang): raise HTTPException(e.status, error_text(str(e), lang))
+
+    @app.get('/api/me')
+    async def me(request: Request):
+        if not users: return {'accounts': False, 'user': None, 'oidc': False, 'code_required': False}
+        user = users.user(request.cookies.get(SESSION))
+        return {'accounts': True, 'user': user[1] if user else None, 'oidc': bool(auth['oidc']),
+                'code_required': bool(auth['signup_code'])}
+
+    if users:
+        @app.post('/api/auth/register')
+        async def register(body: Login, request: Request, response: Response, lang: str = 'it'):
+            try: uid = users.register(body.name.strip(), body.password, body.code, address(request))
+            except accounts.Refused as e: refuse(e, lang_ok(lang))
+            open_session(request, response, uid)
+            return {'ok': True}
+
+        @app.post('/api/auth/login')
+        async def login(body: Login, request: Request, response: Response, lang: str = 'it'):
+            try: uid = users.login(body.name.strip(), body.password, address(request))
+            except accounts.Refused as e: refuse(e, lang_ok(lang))
+            open_session(request, response, uid)
+            return {'ok': True}
+
+        @app.post('/api/auth/logout')
+        async def logout(request: Request, response: Response):
+            token = request.cookies.get(SESSION)
+            if token: users.end_session(token)
+            response.delete_cookie(SESSION)
+            return {'ok': True}
+
+    if users and auth['oidc']:
+        @app.get('/api/auth/oidc/login')
+        async def sso(request: Request):
+            try: state, url = await run_in_threadpool(users.begin)
+            except accounts.Refused: return RedirectResponse('/?login=failed', 303)
+            response = RedirectResponse(url, 303)
+            response.set_cookie(STATE, state, max_age=accounts.PENDING_SECONDS, httponly=True, samesite='lax',
+                                secure=secure(request))
+            return response
+
+        @app.get('/api/auth/oidc/callback')
+        async def sso_back(request: Request, state: str = '', code: str = ''):
+            try:
+                # the state must come from this very browser
+                if not state or not code or state != request.cookies.get(STATE): raise accounts.Refused('single sign-on failed')
+                claims = await run_in_threadpool(users.exchange, state, code)
+                response = RedirectResponse('/', 303)
+                open_session(request, response, users.external_user(claims))
+            except accounts.Refused: response = RedirectResponse('/?login=failed', 303)
+            response.delete_cookie(STATE)
+            return response
 
     def lang_ok(lang): return lang if lang in ('it', 'en') else 'it'
 
-    def check(cid, lang):
-        try: store.load(cid)
+    def check(cid, lang, uid):
+        try:
+            if users and not users.owns(cid, uid): raise ValueError     # someone else's game does not exist
+            store.load(cid)
         except (TypeError, ValueError): raise HTTPException(404, error_text('game not found or from another version', lang))
 
     @app.get('/api/meta')
-    async def meta(lang: str = 'it'):
+    async def meta(request: Request, lang: str = 'it'):
         lang = lang_ok(lang)
+        uid = signed_in(request, lang)
         p = Presenter(DATA, {'party': []}, lang)
-        last = store.latest()
+        last = users.latest(uid) if users else store.latest()
         try:
             if last: store.load(last)
         except ValueError: last = None
@@ -184,32 +265,35 @@ def build(db, password=None):
                            'ranged': c.get('ranged', {}).get('dmg')} for c in DATA['party']['characters']]}
 
     @app.post('/api/games')
-    async def new(body: New, lang: str = 'it'):
+    async def new(body: New, request: Request, lang: str = 'it'):
         lang = lang_ok(lang)
+        uid = signed_in(request, lang)
         if body.difficulty not in LEVELS: raise HTTPException(400, error_text('invalid difficulty', lang))
-        try: return {'id': store.create(body.difficulty, body.control, body.hero, build=body.build)}
+        try: cid = store.create(body.difficulty, body.control, body.hero, build=body.build)
         except ValueError as e: raise HTTPException(400, error_text(str(e), lang))
+        if users: users.claim(cid, uid)
+        return {'id': cid}
 
     @app.get('/api/games/{cid}')
-    async def get(cid: str, lang: str = 'it'):
+    async def get(cid: str, request: Request, lang: str = 'it'):
         lang = lang_ok(lang)
-        check(cid, lang)
+        check(cid, lang, signed_in(request, lang))
         p = present(store, cid, store.load(cid), lang)
         return {'view': view(store, cid, lang), 'log': journal(store, cid, p)[-30:]}
 
     @app.post('/api/games/{cid}/command')
-    async def command(cid: str, body: Command, lang: str = 'it'):
+    async def command(cid: str, body: Command, request: Request, lang: str = 'it'):
         lang = lang_ok(lang)
-        check(cid, lang)
+        check(cid, lang, signed_in(request, lang))
         try: _, events = store.execute(cid, dict(body.command, campaign_seq=body.seq))
         except game.Rejected as e: raise HTTPException(409, error_text(str(e), lang))
         return {'events': await played(store, lang, cid, events), 'view': view(store, cid, lang)}
 
     @app.post('/api/games/{cid}/say')
-    async def say(cid: str, body: Say, lang: str = 'it'):
+    async def say(cid: str, body: Say, request: Request, lang: str = 'it'):
         """Free text. Never changes the game: an action is only proposed, the player confirms it."""
         lang = lang_ok(lang)
-        check(cid, lang)
+        check(cid, lang, signed_in(request, lang))
         def fail(code, message): raise HTTPException(code, error_text(message, lang))
         if not llm.enabled(): fail(409, 'no model configured')
         text = body.text.strip()
@@ -239,7 +323,8 @@ def build(db, password=None):
 
 def dev():
     """Factory for uvicorn --reload (compose.dev.yaml)."""
-    return build(os.getenv('HERONMOOR_DB', 'games.db'), os.getenv('HERONMOOR_PASSWORD'))
+    password = os.getenv('HERONMOOR_PASSWORD')
+    return build(os.getenv('HERONMOOR_DB', 'games.db'), password, accounts.config(os.environ, password))
 
 def main():
     import uvicorn
@@ -251,7 +336,9 @@ def main():
     password = os.getenv('HERONMOOR_PASSWORD')
     if args.host not in LOOPBACK and not password and os.getenv('HERONMOOR_OPEN') != '1':
         a.error('to listen on the network set HERONMOOR_PASSWORD (or HERONMOOR_OPEN=1 on a trusted network)')
-    uvicorn.run(build(args.db, password), host=args.host, port=args.port)
+    try: auth = accounts.config(os.environ, password)
+    except ValueError as e: a.error(str(e))
+    uvicorn.run(build(args.db, password, auth), host=args.host, port=args.port)
 
 if __name__ == '__main__':
     main()

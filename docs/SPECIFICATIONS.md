@@ -28,7 +28,7 @@ Status as of 25 December 2026. Replaces the "Development specifications" sheet (
 | R19 | Party control | Chosen per game: the whole party or only your own | Done |
 | R20 | Tactical grid | 1 square = 1.5 m, movement, obstacles, ranges, line of sight, areas | Done |
 | R21 | Self-hosting | `docker compose up` with password; backup and restore documented | Written, to be tried with Docker |
-| R22 | Personal accounts | Each player sees only their own games | To do (needed for R10) |
+| R22 | Personal accounts | Each player sees only their own games | Done, off by default; single sign-on to be tried with a real provider |
 
 ## Grid: rules and simplifications
 Water and rubble cost double, diagonals cost 1. Opportunity attacks, Dash, Disengage, Cunning Action.

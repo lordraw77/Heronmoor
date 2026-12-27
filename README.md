@@ -5,7 +5,7 @@ Self-hosted. The engine decides everything; a language model is optional and onl
 
 Included adventure: **The Drowned Bell** (Italian and English, 4 difficulty levels).
 
-> Status: prototype. One shared password, no personal accounts. See [docs/TODO.md](docs/TODO.md).
+> Status: prototype. One shared password or personal accounts; no shared games yet. See [docs/TODO.md](docs/TODO.md).
 
 ## Self-hosting with Docker
 
@@ -14,6 +14,13 @@ Included adventure: **The Drowned Bell** (Italian and English, 4 difficulty leve
 
 The game answers on http://127.0.0.1:8000. Any user name works; only the password counts.
 
+**Personal accounts.** By default one password opens everything. With `HERONMOOR_AUTH=accounts` each player has
+their own account and sees only their own games; `HERONMOOR_PASSWORD` becomes the invite code needed to register.
+The first account created receives the games played before. Single sign-on with any OpenID Connect provider
+(Keycloak, Authentik and so on) is enabled by `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` and
+`HERONMOOR_PUBLIC_URL`; the redirect URI to register is `<public url>/api/auth/oidc/callback`.
+Everybody the provider authenticates gets in, so restrict who can use the client on the provider side.
+
 **Network access.** Over HTTP the password travels in clear text: going beyond your home network requires HTTPS.
 Keep `HERONMOOR_BIND=127.0.0.1` and put a reverse proxy in front, for example with Caddy:
 
@@ -21,7 +28,7 @@ Keep `HERONMOOR_BIND=127.0.0.1` and put a reverse proxy in front, for example wi
         reverse_proxy 127.0.0.1:8000
     }
 
-The server does not limit login attempts: use a long password or limit them on the proxy.
+With accounts, failed sign-ins are limited. The shared password is not: use a long one or limit attempts on the proxy.
 
 **Backup and restore**
 

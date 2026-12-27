@@ -22,5 +22,9 @@
     GET  /healthz                      no password
 
 ## Departures from the initial design
-SQLite instead of PostgreSQL and Redis, no WebSocket, a single password instead of Keycloak:
-enough for a small instance. The online party (R10) needs accounts (OIDC) and real-time updates.
+SQLite instead of PostgreSQL and Redis, no WebSocket, a shared password unless accounts are turned on:
+enough for a small instance. The online party (R10) still needs seats in a game and real-time updates.
+
+## Accounts
+`accounts.py`: passwords hashed with scrypt, sessions in SQLite behind an HttpOnly cookie, one owner per game.
+Single sign-on is the OpenID Connect code flow with PKCE, state and nonce; users are matched by issuer and subject.

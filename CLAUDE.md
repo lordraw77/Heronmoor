@@ -18,7 +18,7 @@ Development happens in Docker: the host needs neither Python nor Node. Always us
 - New web dependency: `dc run --rm web npm install <package>`.
 
 ## Checks
-    dc run --rm api python -m unittest tests.test_engine tests.test_server   # a few minutes
+    dc run --rm api python -m unittest tests.test_engine tests.test_server tests.test_accounts   # ~10 min
     dc run --rm api python validate.py drowned_bell                          # adventure package
     dc run --rm api python simulate.py                                       # balance with bots
     dc run --rm web sh -c "npm ci && npm run build"                          # interface build
@@ -34,6 +34,7 @@ Before calling a change done: tests green; if it touches the adventure, validate
 ## Map
 - engine/game.py commands and combat; state.py events and fold; rules.py; grid.py; spells.py; ai.py companions and bots
 - engine/present.py all IT/EN text; store.py SQLite log; llm.py optional model
+- accounts.py optional accounts and single sign-on
 - drowned_bell/ adventure in YAML, texts in i18n/
 - web/src/ App.svelte, Board.svelte (grid), Village.svelte; icons.js is generated from icons.mjs
 - brand/ logos and guidelines

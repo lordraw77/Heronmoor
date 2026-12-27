@@ -74,6 +74,13 @@ ERRORS = {'it': {
     'invalid control or character': 'controllo o personaggio non valido',
     'invalid character choices': 'scelte del personaggio non valide',
     'no model configured': 'nessun modello configurato',
+    'sign in first': 'prima devi accedere',
+    'wrong name or password': 'nome o password errati',
+    'too many attempts: try again later': 'troppi tentativi: riprova più tardi',
+    'name: 3 to 30 letters, digits, dots, dashes or underscores': 'nome: da 3 a 30 lettere, cifre, punti, trattini o sottolineature',
+    'password: 10 to 200 characters': 'password: da 10 a 200 caratteri',
+    'that name is taken': 'quel nome è già usato',
+    'wrong invite code': 'codice di invito errato',
     'the model did not answer': 'il modello non ha risposto',
     'nobody by that name is here': 'qui non c\'è nessuno con quel nome',
     'write between 1 and 300 characters': 'scrivi tra 1 e 300 caratteri'}}
